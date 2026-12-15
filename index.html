@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEIJING HOME AUDIT // 北京看房量化打分工作台</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Inter & JetBrains Mono 打造瑞士国际主义/DIN工业风排版 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            din: {
+              bg: '#F4F4F0',
+              card: '#FFFFFF',
+              ink: '#111111',
+              muted: '#666666',
+              border: '#1A1A1A',
+              accent: '#FF4500', // 工业安全橙
+              green: '#00875A',
+              blue: '#0052CC',
+              warn: '#D93025',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 基础工业风高对比度网格与触控优化 */
+    body {
+      background-color: #F4F4F0;
+      color: #111111;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 工业硬朗边框与轻微阴影 */
+    .din-box {
+      background: #FFFFFF;
+      border: 1.5px solid #1A1A1A;
+      border-radius: 6px;
+      box-shadow: 3px 3px 0px #1A1A1A;
+    }
+
+    .din-box-flat {
+      background: #FFFFFF;
+      border: 1.5px solid #1A1A1A;
+      border-radius: 6px;
+    }
+
+    /* 自定义大尺寸滑块，方便拇指单手拖动 */
+    input[type="range"].din-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #E2E2DC;
+      border: 1.5px solid #1A1A1A;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type="range"].din-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      background: #111111;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1.5px #111111;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].din-slider:active::-webkit-slider-thumb {
+      background: #FF4500;
+      transform: scale(1.1);
+    }
+
+    /* 隐藏横向滚动条但保持可滑动 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 自定义 Toast 提示动画 */
+    @keyframes slideUp {
+      from { transform: translate(-50%, 20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-din-accent selection:text-white">
+
+  <!-- 顶部工业铭牌导航栏 -->
+  <header class="sticky top-0 z-30 bg-din-ink text-white border-b-2 border-din-ink px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 bg-din-accent rounded-xs"></span>
+          <span class="font-mono text-[11px] tracking-widest uppercase text-neutral-400">FIELD AUDIT // BJ-2027</span>
+        </div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight mt-0.5">北京看房量化打分与对比台</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-export-csv" type="button" class="px-2.5 py-1.5 text-xs font-mono font-bold bg-white text-din-ink rounded border border-white active:scale-95 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>CSV</span>
+        </button>
+        <button id="btn-reset-demo" type="button" class="px-2.5 py-1.5 text-xs font-mono font-bold bg-neutral-800 text-neutral-200 rounded border border-neutral-600 active:scale-95 transition">
+          重置/清空
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- 1. 可折叠：五大维度权重配置面板 -->
+    <section class="din-box overflow-hidden">
+      <button id="toggle-weights" type="button" class="w-full px-4 py-3 flex items-center justify-between bg-white text-left active:bg-neutral-50 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="px-1.5 py-0.5 bg-din-ink text-white font-mono text-xs font-bold rounded-xs">01</span>
+          <div>
+            <span class="font-bold text-sm sm:text-base">评估权重矩阵设置</span>
+            <span id="weight-summary-badge" class="ml-2 font-mono text-xs text-din-muted">25/25/20/20/10%</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="weight-norm-status" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-neutral-100 border border-neutral-300 text-din-ink">总和 100%</span>
+          <svg id="weight-chevron" class="w-5 h-5 transform transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+      </button>
+
+      <div id="weights-panel" class="hidden border-t-1.5 border-din-ink bg-neutral-50 p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs text-din-muted pb-1 border-b border-neutral-300">
+          <span>拖动调整各维度重要程度（系统自动按比例归一化折算为 100 分制）</span>
+          <button id="btn-default-weights" type="button" class="font-mono underline text-din-ink font-semibold">恢复默认</button>
+        </div>
+        <div id="weights-container" class="space-y-3">
+          <!-- 动态渲染 5 个权重控制条 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 顶部视图切换 Tab（手机端单手高频切换：现场打分录入 vs 排行榜对比） -->
+    <div class="grid grid-cols-2 gap-2 p-1 bg-neutral-200/90 border-1.5 border-din-ink rounded-md">
+      <button id="tab-entry" type="button" class="py-2.5 px-3 rounded text-sm font-extrabold flex items-center justify-center gap-2 bg-din-ink text-white shadow-xs transition">
+        <span>+ 现场打分录入</span>
+        <span id="editing-indicator" class="hidden px-1.5 py-0.5 text-[10px] font-mono bg-din-accent text-white rounded-xs">编辑中</span>
+      </button>
+      <button id="tab-list" type="button" class="py-2.5 px-3 rounded text-sm font-extrabold flex items-center justify-center gap-2 text-din-ink hover:bg-white/60 transition">
+        <span>房源排行榜</span>
+        <span id="house-count-badge" class="px-1.5 py-0.5 text-xs font-mono bg-white border border-din-ink text-din-ink rounded-xs">0</span>
+      </button>
+    </div>
+
+    <!-- 2. 现场打分与录入表单面板 -->
+    <section id="view-entry" class="space-y-4">
+      <form id="house-form" class="space-y-4" novalidate>
+        <input type="hidden" id="house-id" value="" />
+
+        <!-- 模块 A：基础盘面参数 -->
+        <div class="din-box p-4 space-y-4">
+          <div class="flex items-center justify-between border-b-1.5 border-din-ink pb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 bg-din-ink text-white font-mono text-xs font-bold rounded-xs">A</span>
+              <h2 class="font-extrabold text-sm sm:text-base tracking-tight">基础盘面与单价换算</h2>
+            </div>
+            <button type="button" id="btn-clear-form" class="text-xs font-mono text-din-muted underline">清空重填</button>
+          </div>
+
+          <!-- 小区与房号 -->
+          <div>
+            <label for="input-title" class="block text-xs font-bold uppercase tracking-wider text-din-muted mb-1">小区名称 / 楼栋房号 *</label>
+            <input id="input-title" type="text" placeholder="例如：炫特三期 5号楼 1202 / 某板楼 3层" required
+              class="w-full px-3 py-2.5 text-base font-bold bg-neutral-50 border-1.5 border-din-ink rounded focus:bg-white focus:outline-none focus:ring-2 focus:ring-din-accent" />
+          </div>
+
+          <!-- 报价、面积、自动单价 -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="input-price" class="block text-xs font-bold text-din-muted mb-1">报价 (万元) *</label>
+              <input id="input-price" type="number" inputmode="decimal" step="0.1" placeholder="395" required
+                class="w-full px-2.5 py-2 font-mono text-base font-bold bg-neutral-50 border-1.5 border-din-ink rounded focus:bg-white focus:outline-none focus:ring-2 focus:ring-din-accent" />
+            </div>
+            <div>
+              <label for="input-area" class="block text-xs font-bold text-din-muted mb-1">建面 (㎡) *</label>
+              <input id="input-area" type="number" inputmode="decimal" step="0.01" placeholder="82.5" required
+                class="w-full px-2.5 py-2 font-mono text-base font-bold bg-neutral-50 border-1.5 border-din-ink rounded focus:bg-white focus:outline-none focus:ring-2 focus:ring-din-accent" />
+            </div>
+            <div>
+              <span class="block text-xs font-bold text-din-muted mb-1">折合单价</span>
+              <div class="w-full px-2 py-2 font-mono text-sm sm:text-base font-extrabold bg-neutral-900 text-white border-1.5 border-din-ink rounded flex items-center justify-center">
+                <span id="calc-unit-price">--</span><span class="text-[10px] ml-0.5 font-normal text-neutral-300">万/㎡</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 朝向快速点选 -->
+          <div>
+            <span class="block text-xs font-bold text-din-muted mb-1.5">朝向格局（单选）</span>
+            <div id="orientation-chips" class="flex flex-wrap gap-1.5">
+              <!-- JS 渲染 -->
+            </div>
+          </div>
+
+          <!-- 楼层快速点选 -->
+          <div>
+            <span class="block text-xs font-bold text-din-muted mb-1.5">所在楼层（单选）</span>
+            <div id="floor-chips" class="flex flex-wrap gap-1.5">
+              <!-- JS 渲染 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 模块 B：五大核心维度现场打分 -->
+        <div class="din-box p-4 space-y-4">
+          <div class="flex items-center justify-between border-b-1.5 border-din-ink pb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 bg-din-ink text-white font-mono text-xs font-bold rounded-xs">B</span>
+              <h2 class="font-extrabold text-sm sm:text-base tracking-tight">五维量化打分 (1-10分)</h2>
+            </div>
+            <div class="font-mono text-xs font-bold bg-neutral-100 px-2 py-0.5 rounded border border-din-ink">
+              实时总分: <span id="live-total-score" class="text-base text-din-accent">0.0</span>
+            </div>
+          </div>
+
+          <div id="dimensions-form-container" class="space-y-5">
+            <!-- JS 渲染 5 个维度滑块与快捷数字按钮 -->
+          </div>
+        </div>
+
+        <!-- 模块 C：现场排雷与工期/预算预警 -->
+        <div class="din-box p-4 space-y-3">
+          <div class="flex items-center justify-between border-b-1.5 border-din-ink pb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 bg-din-ink text-white font-mono text-xs font-bold rounded-xs">C</span>
+              <h2 class="font-extrabold text-sm sm:text-base tracking-tight">现场排雷与交房核查（多选）</h2>
+            </div>
+            <span class="text-[11px] font-mono text-din-muted">8月搬家硬指标</span>
+          </div>
+
+          <div id="risk-tags-container" class="flex flex-wrap gap-2">
+            <!-- JS 渲染排雷标签 -->
+          </div>
+
+          <!-- 风险实时预警条 -->
+          <div id="risk-alert-box" class="hidden p-3 rounded bg-red-50 border-1.5 border-din-warn text-din-warn space-y-1">
+            <div class="flex items-center gap-1.5 font-extrabold text-xs uppercase tracking-wider">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              <span>工期与预算风险预警</span>
+            </div>
+            <ul id="risk-alert-list" class="text-xs font-medium list-disc pl-5 space-y-0.5"></ul>
+          </div>
+
+          <!-- 现场备注 -->
+          <div class="pt-1">
+            <label for="input-notes" class="block text-xs font-bold text-din-muted mb-1">现场实勘备忘（采光遮挡、物业费、业主底价心态等）</label>
+            <textarea id="input-notes" rows="2" placeholder="例：客厅下午2点仍有阳光，业主置换急售，满五唯一无抵押，4月初可腾房..."
+              class="w-full px-3 py-2 text-sm bg-neutral-50 border-1.5 border-din-ink rounded focus:bg-white focus:outline-none focus:ring-2 focus:ring-din-accent"></textarea>
+          </div>
+        </div>
+
+        <!-- 底部悬浮保存操作栏 -->
+        <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur border-t-2 border-din-ink px-4 py-3">
+          <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono text-din-muted uppercase">Weighted Score</div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="sticky-score" class="font-mono text-2xl font-extrabold text-din-ink">0.0</span>
+                <span class="font-mono text-xs text-din-muted">/ 100</span>
+                <span id="sticky-grade" class="ml-1 px-1.5 py-0.5 text-[11px] font-bold rounded bg-neutral-200 text-din-ink">待评估</span>
+              </div>
+            </div>
+            <button type="submit" id="btn-submit-house" class="flex-1 max-w-[220px] py-3 px-4 bg-din-accent hover:bg-orange-600 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base rounded border-1.5 border-din-ink shadow-[2px_2px_0px_#1A1A1A] transition flex items-center justify-center gap-1.5">
+              <span>保存并计入排行</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. 房源对比排行榜面板 -->
+    <section id="view-list" class="hidden space-y-4">
+      <!-- 排行榜顶部状态与对比工具栏 -->
+      <div class="din-box-flat p-3 bg-white flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-din-muted">
+          按加权总分降序排列 · 勾选 <strong class="text-din-ink">2-3套</strong> 可横向PK
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-open-compare" type="button" disabled
+            class="px-3 py-1.5 text-xs font-extrabold rounded border-1.5 border-din-ink bg-din-ink text-white disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition">
+            横向对比 (<span id="compare-selected-count">0</span>/3)
+          </button>
+          <button id="btn-go-add" type="button"
+            class="px-3 py-1.5 text-xs font-extrabold rounded border-1.5 border-din-ink bg-din-accent text-white active:scale-95 transition">
+            + 录入新房
+          </button>
+        </div>
+      </div>
+
+      <!-- 房源卡片列表容器 -->
+      <div id="houses-ranking-list" class="space-y-3">
+        <!-- JS 动态渲染排行榜卡片 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 横向并排对比弹窗 Modal -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-din-bg border-t-2 sm:border-2 border-din-ink w-full max-w-3xl max-h-[90vh] rounded-t-xl sm:rounded-lg flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-din-ink text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 bg-din-accent text-white font-mono text-xs font-bold rounded-xs">VS</span>
+          <h3 class="font-extrabold text-sm sm:text-base">房源核心指标横向对比</h3>
+        </div>
+        <button id="btn-close-compare" type="button" class="p-1 text-neutral-300 hover:text-white">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="compare-table-wrapper" class="overflow-auto p-3 sm:p-4 flex-1">
+        <!-- JS 动态注入对比表格 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义确认模态框（替代 confirm()） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4">
+    <div class="din-box max-w-sm w-full p-5 space-y-4">
+      <h3 id="confirm-title" class="font-extrabold text-base text-din-ink">确认操作</h3>
+      <p id="confirm-message" class="text-sm text-din-muted leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirm-cancel" type="button" class="px-4 py-2 text-xs font-bold border-1.5 border-din-ink rounded bg-white text-din-ink">取消</button>
+        <button id="confirm-ok" type="button" class="px-4 py-2 text-xs font-bold border-1.5 border-din-ink rounded bg-din-warn text-white">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 北京看房量化打分与对比工作台 - 核心逻辑与状态管理
+     * =========================================================================
+     */
+
+    // 1. 常量与默认配置定义
+    const STORAGE_KEY_HOUSES = 'bj_home_audit_houses_v1';
+    const STORAGE_KEY_WEIGHTS = 'bj_home_audit_weights_v1';
+
+    const DIMENSIONS = [
+      {
+        key: 'commute',
+        name: '地段通勤',
+        defaultWeight: 25,
+        hint: '步行至地铁≤8分钟且通勤顺畅=9-10分；需公交接驳=5-6分'
+      },
+      {
+        key: 'ventilation',
+        name: '户型与通风散味',
+        defaultWeight: 25,
+        hint: '南北通透/双面采光对流、明厨明卫=9-10分；暗卫单面采光=4-6分'
+      },
+      {
+        key: 'renovation',
+        name: '装修改造工期可控度',
+        defaultWeight: 20,
+        hint: '格局无需拆改、水电较新可快速翻新=9-10分；老破需全拆=4-6分'
+      },
+      {
+        key: 'value',
+        name: '价格与税费性价比',
+        defaultWeight: 20,
+        hint: '低于同小区成交价且满五唯一=9-10分；报价虚高或税费重=4-6分'
+      },
+      {
+        key: 'delivery',
+        name: '交易与交房周期安全',
+        defaultWeight: 10,
+        hint: '无租约无抵押、过户即交房(3月前收房)=10分；有租约/央产审批=5分'
+      }
+    ];
+
+    const ORIENTATIONS = ['南北通透', '东南', '西南', '纯南', '东/西', '纯北'];
+    const FLOORS = ['中间层', '高楼层', '低楼层', '顶层', '一层'];
+
+    // 现场排雷标签库（含正负面标识与工期/预算预警文案）
+    const RISK_TAGS = [
+      { id: 'tax_free', label: '满五唯一', type: 'good' },
+      { id: 'no_lease', label: '无未到期租约', type: 'good' },
+      { id: 'bright_bath', label: '无暗卫', type: 'good' },
+      { id: 'mep_overhaul', label: '水电需大改（耗工期）', type: 'risk', warning: '【工期预警】老房水电全改需额外增加 15-20 天施工期，且拆除清运成本增加约 2-3 万，需盯紧 4 月初收房节点。' },
+      { id: 'street_noise', label: '临街有噪音', type: 'risk', warning: '【预算预警】主干道/高架噪音需更换三层夹胶系统窗（预算约 1.5-2.5 万），且开窗通风散味时噪音明显。' },
+      { id: 'top_bottom_risk', label: '顶层/一层隐患', type: 'risk', warning: '【工期/预算预警】顶层需重做屋面及室内防水并做闭水试验；一层需加做防潮层，工期预计延长 7-10 天。' },
+      { id: 'long_lease', label: '带租约交房晚', type: 'risk', warning: '【严重排雷】若租约晚于 2027 年 4 月中旬到期，将直接压缩 3.5 个月装修散味周期，影响 8 月搬家！' }
+    ];
+
+    // 首次打开预置的 2 条逼真北京朝青看房示例数据
+    const DEMO_HOUSES = [
+      {
+        id: 'demo_1',
+        title: '炫特嘉园三期 5号楼 1202',
+        price: 375,
+        area: 83.6,
+        orientation: '西南',
+        floor: '中间层',
+        scores: {
+          commute: 9,
+          ventilation: 8,
+          renovation: 8,
+          value: 9,
+          delivery: 9
+        },
+        tags: ['tax_free', 'no_lease', 'bright_bath'],
+        notes: '双面采光转角两居，客厅和主卧朝西南视野无遮挡；业主置换急售，满五唯一无抵押，过户当天可交房，只需刷漆换地板即可，非常适合赶8月搬家。',
+        updatedAt: Date.now() - 3600000
+      },
+      {
+        id: 'demo_2',
+        title: '甘露园南里 14号楼 601（步梯）',
+        price: 388,
+        area: 78.2,
+        orientation: '南北通透',
+        floor: '顶层',
+        scores: {
+          commute: 8,
+          ventilation: 9,
+          renovation: 5,
+          value: 7,
+          delivery: 7
+        },
+        tags: ['tax_free', 'mep_overhaul', 'top_bottom_risk'],
+        notes: '经典南北通透板楼，通风极好，步行大悦城6分钟；但6层无电梯搬运材料费高，厨房还是铸铁下水管，主卧天花板有轻微历史水渍需重做防水。',
+        updatedAt: Date.now() - 7200000
+      }
+    ];
+
+    // 2. 应用状态
+    let state = {
+      weights: loadWeights(),
+      houses: loadHouses(),
+      currentOrientation: '南北通透',
+      currentFloor: '中间层',
+      currentScores: {
+        commute: 8,
+        ventilation: 8,
+        renovation: 8,
+        value: 8,
+        delivery: 8
+      },
+      selectedTags: new Set(['tax_free', 'no_lease']),
+      compareIds: new Set()
+    };
+
+    // 3. 数据持久化工具函数
+    function loadWeights() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_WEIGHTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // 校验完整性
+          const valid = DIMENSIONS.every(d => typeof parsed[d.key] === 'number');
+          if (valid) return parsed;
+        }
+      } catch (e) {
+        console.error('读取权重失败:', e);
+      }
+      const defaults = {};
+      DIMENSIONS.forEach(d => defaults[d.key] = d.defaultWeight);
+      return defaults;
+    }
+
+    function saveWeights() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WEIGHTS, JSON.stringify(state.weights));
+      } catch (e) {
+        showToast('本地存储空间不足，权重未保存');
+      }
+    }
+
+    function loadHouses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HOUSES);
+        if (raw !== null) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error('读取房源列表失败:', e);
+      }
+      // 首次访问写入示例数据
+      localStorage.setItem(STORAGE_KEY_HOUSES, JSON.stringify(DEMO_HOUSES));
+      return [...DEMO_HOUSES];
+    }
+
+    function saveHouses() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HOUSES, JSON.stringify(state.houses));
+      } catch (e) {
+        showToast('本地存储失败，请检查浏览器隐私模式');
+      }
+    }
+
+    // 4. 核心算法：归一化权重与加权总分计算（满分100分）
+    function getNormalizedWeights() {
+      const sum = DIMENSIONS.reduce((acc, d) => acc + (Number(state.weights[d.key]) || 0), 0);
+      const norm = {};
+      if (sum <= 0) {
+        DIMENSIONS.forEach(d => norm[d.key] = 100 / DIMENSIONS.length);
+      } else {
+        DIMENSIONS.forEach(d => {
+          norm[d.key] = ((Number(state.weights[d.key]) || 0) / sum) * 100;
+        });
+      }
+      return { norm, rawSum: sum };
+    }
+
+    function calculateWeightedScore(scoresObj) {
+      const { norm } = getNormalizedWeights();
+      let total = 0;
+      DIMENSIONS.forEach(d => {
+        const s = Number(scoresObj[d.key]) || 0; // 1-10分
+        // 单项满分10分，乘以归一化权重(%) 即为该项满分贡献（例如 10分 * 25% = 25分）
+        total += (s / 10) * norm[d.key];
+      });
+      return Math.round(total * 10) / 10; // 保留1位小数
+    }
+
+    function getScoreBadgeInfo(score) {
+      if (score >= 85) {
+        return {
+          label: '强烈推荐',
+          bgClass: 'bg-din-green text-white border-din-ink',
+          textClass: 'text-din-green',
+          barColor: '#00875A'
+        };
+      } else if (score >= 75) {
+        return {
+          label: '重点备选',
+          bgClass: 'bg-din-blue text-white border-din-ink',
+          textClass: 'text-din-blue',
+          barColor: '#0052CC'
+        };
+      } else {
+        return {
+          label: '慎选/再议',
+          bgClass: 'bg-neutral-500 text-white border-din-ink',
+          textClass: 'text-neutral-600',
+          barColor: '#666666'
+        };
+      }
+    }
+
+    // 5. UI 渲染函数
+    function renderWeightsPanel() {
+      const container = document.getElementById('weights-container');
+      const { norm, rawSum } = getNormalizedWeights();
+
+      container.innerHTML = DIMENSIONS.map(d => {
+        const rawVal = state.weights[d.key];
+        const normPct = norm[d.key].toFixed(1);
+        return `
+          <div class="bg-white p-2.5 rounded border border-neutral-300 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-din-ink">${d.name}</span>
+              <div class="font-mono">
+                <span class="font-bold text-din-accent">${rawVal}%</span>
+                <span class="text-din-muted text-[11px]">(折算 ${normPct}%)</span>
+              </div>
+            </div>
+            <input type="range" min="0" max="50" step="5" value="${rawVal}"
+              data-weight-key="${d.key}"
+              class="din-slider weight-slider" />
+          </div>
+        `;
+      }).join('');
+
+      // 更新顶部折叠条摘要
+      const summaryStr = DIMENSIONS.map(d => Math.round(norm[d.key])).join('/') + '%';
+      document.getElementById('weight-summary-badge').textContent = summaryStr;
+      const statusEl = document.getElementById('weight-norm-status');
+      if (rawSum === 100) {
+        statusEl.textContent = '原始总和 100%';
+        statusEl.className = 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-600 text-emerald-900 font-bold';
+      } else {
+        statusEl.textContent = `原始 ${rawSum}% → 已自动归一化`;
+        statusEl.className = 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-amber-100 border border-amber-600 text-amber-900 font-bold';
+      }
+
+      // 绑定权重滑块事件
+      container.querySelectorAll('.weight-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const key = e.target.dataset.weightKey;
+          state.weights[key] = Number(e.target.value);
+          saveWeights();
+          renderWeightsPanel();
+          updateLiveFormScore();
+          renderRankingList();
+        });
+      });
+    }
+
+    function renderChips() {
+      // 朝向
+      const oriContainer = document.getElementById('orientation-chips');
+      oriContainer.innerHTML = ORIENTATIONS.map(ori => {
+        const active = state.currentOrientation === ori;
+        return `
+          <button type="button" data-ori="${ori}"
+            class="px-3 py-1.5 text-xs font-bold rounded border-1.5 transition active:scale-95 ${
+              active
+                ? 'bg-din-ink text-white border-din-ink'
+                : 'bg-neutral-50 text-din-ink border-neutral-300 hover:border-din-ink'
+            }">
+            ${ori}
+          </button>
+        `;
+      }).join('');
+
+      oriContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentOrientation = btn.dataset.ori;
+          renderChips();
+        });
+      });
+
+      // 楼层
+      const floorContainer = document.getElementById('floor-chips');
+      floorContainer.innerHTML = FLOORS.map(fl => {
+        const active = state.currentFloor === fl;
+        return `
+          <button type="button" data-floor="${fl}"
+            class="px-3 py-1.5 text-xs font-bold rounded border-1.5 transition active:scale-95 ${
+              active
+                ? 'bg-din-ink text-white border-din-ink'
+                : 'bg-neutral-50 text-din-ink border-neutral-300 hover:border-din-ink'
+            }">
+            ${fl}
+          </button>
+        `;
+      }).join('');
+
+      floorContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentFloor = btn.dataset.floor;
+          renderChips();
+        });
+      });
+    }
+
+    function renderDimensionsForm() {
+      const container = document.getElementById('dimensions-form-container');
+      const { norm } = getNormalizedWeights();
+
+      container.innerHTML = DIMENSIONS.map(d => {
+        const score = state.currentScores[d.key];
+        const weightPct = Math.round(norm[d.key]);
+        return `
+          <div class="space-y-2 pb-3 border-b border-neutral-200 last:border-b-0 last:pb-0">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="font-extrabold text-sm text-din-ink">${d.name}</span>
+                <span class="ml-1.5 font-mono text-[11px] px-1.5 py-0.5 bg-neutral-100 border border-neutral-300 rounded text-din-muted">权重 ${weightPct}%</span>
+              </div>
+              <div class="font-mono text-lg font-extrabold ${score >= 8 ? 'text-din-green' : score >= 6 ? 'text-din-ink' : 'text-din-warn'}">
+                ${score}<span class="text-xs font-normal text-din-muted"> / 10</span>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-din-muted leading-snug">${d.hint}</p>
+
+            <!-- 大尺寸滑块 -->
+            <div class="py-1">
+              <input type="range" min="1" max="10" step="1" value="${score}"
+                data-dim-key="${d.key}"
+                class="din-slider dim-slider" />
+            </div>
+
+            <!-- 1-10 快速单手点选数字按钮条 -->
+            <div class="grid grid-cols-10 gap-1">
+              ${[1,2,3,4,5,6,7,8,9,10].map(num => `
+                <button type="button" data-dim-key="${d.key}" data-score="${num}"
+                  class="quick-score-btn py-1.5 font-mono text-xs font-bold rounded border transition active:scale-90 ${
+                    score === num
+                      ? 'bg-din-ink text-white border-din-ink'
+                      : 'bg-neutral-50 text-din-muted border-neutral-300 hover:border-din-ink'
+                  }">
+                  ${num}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 滑块事件
+      container.querySelectorAll('.dim-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const key = e.target.dataset.dimKey;
+          state.currentScores[key] = Number(e.target.value);
+          renderDimensionsForm();
+          updateLiveFormScore();
+        });
+      });
+
+      // 快捷数字按钮事件
+      container.querySelectorAll('.quick-score-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.dimKey;
+          state.currentScores[key] = Number(btn.dataset.score);
+          renderDimensionsForm();
+          updateLiveFormScore();
+        });
+      });
+    }
+
+    function renderRiskTags() {
+      const container = document.getElementById('risk-tags-container');
+      container.innerHTML = RISK_TAGS.map(tag => {
+        const isSelected = state.selectedTags.has(tag.id);
+        let styleClass = '';
+        if (isSelected) {
+          styleClass = tag.type === 'good'
+            ? 'bg-din-green text-white border-din-ink shadow-[1px_1px_0px_#1A1A1A]'
+            : 'bg-din-warn text-white border-din-ink shadow-[1px_1px_0px_#1A1A1A]';
+        } else {
+          styleClass = 'bg-neutral-50 text-din-ink border-neutral-300 hover:border-din-ink';
+        }
+
+        return `
+          <button type="button" data-tag-id="${tag.id}"
+            class="px-3 py-2 text-xs font-bold rounded border-1.5 transition active:scale-95 flex items-center gap-1.5 ${styleClass}">
+            <span>${tag.type === 'good' ? '✓' : '!'}</span>
+            <span>${tag.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.tagId;
+          if (state.selectedTags.has(id)) {
+            state.selectedTags.delete(id);
+          } else {
+            state.selectedTags.add(id);
+          }
+          renderRiskTags();
+          updateRiskWarnings();
+        });
+      });
+
+      updateRiskWarnings();
+    }
+
+    function updateRiskWarnings() {
+      const alertBox = document.getElementById('risk-alert-box');
+      const alertList = document.getElementById('risk-alert-list');
+      const activeWarnings = RISK_TAGS.filter(t => t.type === 'risk' && state.selectedTags.has(t.id));
+
+      if (activeWarnings.length === 0) {
+        alertBox.classList.add('hidden');
+        alertList.innerHTML = '';
+      } else {
+        alertBox.classList.remove('hidden');
+        alertList.innerHTML = activeWarnings.map(w => `<li>${w.warning}</li>`).join('');
+      }
+    }
+
+    function updateUnitPriceDisplay() {
+      const price = parseFloat(document.getElementById('input-price').value);
+      const area = parseFloat(document.getElementById('input-area').value);
+      const display = document.getElementById('calc-unit-price');
+
+      if (price > 0 && area > 0) {
+        const unit = (price / area).toFixed(2);
+        display.textContent = unit;
+      } else {
+        display.textContent = '--';
+      }
+    }
+
+    function updateLiveFormScore() {
+      const total = calculateWeightedScore(state.currentScores);
+      const badge = getScoreBadgeInfo(total);
+
+      document.getElementById('live-total-score').textContent = total.toFixed(1);
+      document.getElementById('sticky-score').textContent = total.toFixed(1);
+
+      const gradeEl = document.getElementById('sticky-grade');
+      gradeEl.textContent = badge.label;
+      gradeEl.className = `ml-1 px-1.5 py-0.5 text-[11px] font-bold rounded border ${badge.bgClass}`;
+    }
+
+    // 6. 渲染排行榜列表
+    function renderRankingList() {
+      const listContainer = document.getElementById('houses-ranking-list');
+      document.getElementById('house-count-badge').textContent = state.houses.length;
+
+      // 计算最新加权总分并按降序排列
+      const ranked = state.houses
+        .map(h => ({
+          ...h,
+          totalScore: calculateWeightedScore(h.scores),
+          unitPrice: (h.price && h.area) ? (h.price / h.area).toFixed(2) : '--'
+        }))
+        .sort((a, b) => b.totalScore - a.totalScore);
+
+      if (ranked.length === 0) {
+        listContainer.innerHTML = `
+          <div class="din-box p-8 text-center space-y-3">
+            <div class="font-mono text-xs text-din-muted uppercase">NO RECORDS FOUND</div>
+            <p class="text-sm font-bold text-din-ink">暂未录入任何看房记录</p>
+            <button type="button" onclick="switchTab('entry')" class="px-4 py-2 bg-din-accent text-white text-xs font-extrabold rounded border-1.5 border-din-ink">
+              立即开始第一套房源打分
+            </button>
+          </div>
+        `;
+        updateCompareButtonState();
+        return;
+      }
+
+      listContainer.innerHTML = ranked.map((house, idx) => {
+        const badge = getScoreBadgeInfo(house.totalScore);
+        const isChecked = state.compareIds.has(house.id);
+
+        // 生成迷你维度进度条
+        const miniBarsHtml = DIMENSIONS.map(d => {
+          const val = house.scores[d.key] || 0;
+          const pct = val * 10;
+          return `
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[10px] font-mono text-din-muted">
+                <span class="truncate">${d.name}</span>
+                <span class="font-bold text-din-ink">${val}</span>
+              </div>
+              <div class="w-full h-1.5 bg-neutral-200 rounded-xs overflow-hidden">
+                <div class="h-full" style="width: ${pct}%; background-color: ${val >= 8 ? '#00875A' : val >= 6 ? '#111111' : '#D93025'};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 生成标签摘要
+        const tagsHtml = (house.tags || []).map(tagId => {
+          const def = RISK_TAGS.find(t => t.id === tagId);
+          if (!def) return '';
+          return `
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-xs border ${
+              def.type === 'good'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                : 'bg-red-50 text-red-700 border-red-300'
+            }">
+              ${def.label}
+            </span>
+          `;
+        }).join('');
+
+        return `
+          <article class="din-box p-3.5 sm:p-4 space-y-3 relative transition">
+            <!-- 顶部排名、标题与总分徽章 -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <!-- 横向对比勾选框 -->
+                <label class="mt-0.5 flex items-center cursor-pointer select-none" title="勾选加入横向对比">
+                  <input type="checkbox" class="compare-checkbox w-5 h-5 accent-din-accent rounded border-1.5 border-din-ink cursor-pointer"
+                    data-id="${house.id}" ${isChecked ? 'checked' : ''} />
+                </label>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-xs font-extrabold px-1.5 py-0.5 bg-din-ink text-white rounded-xs">#${idx + 1}</span>
+                    <h3 class="font-extrabold text-base text-din-ink truncate">${escapeHtml(house.title)}</h3>
+                  </div>
+                  <div class="mt-1 flex items-center flex-wrap gap-x-2.5 gap-y-1 text-xs font-mono text-din-muted">
+                    <span class="font-bold text-din-ink">${house.price}万</span>
+                    <span>·</span>
+                    <span>${house.area}㎡</span>
+                    <span>·</span>
+                    <span class="font-bold text-din-ink">${house.unitPrice}万/㎡</span>
+                    <span>·</span>
+                    <span>${house.orientation} / ${house.floor}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 总分大字展示 -->
+              <div class="text-right shrink-0">
+                <div class="font-mono text-2xl font-extrabold leading-none ${badge.textClass}">${house.totalScore.toFixed(1)}</div>
+                <span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold rounded-xs border ${badge.bgClass}">
+                  ${badge.label}
+                </span>
+              </div>
+            </div>
+
+            <!-- 五维迷你条形对比 -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-neutral-200">
+              ${miniBarsHtml}
+            </div>
+
+            <!-- 排雷与优势标签 -->
+            ${tagsHtml ? `<div class="flex flex-wrap gap-1.5">${tagsHtml}</div>` : ''}
+
+            <!-- 备注 -->
+            ${house.notes ? `
+              <p class="text-xs text-din-muted bg-neutral-50 p-2 rounded border border-neutral-200 leading-relaxed">
+                <strong class="text-din-ink">实勘笔记：</strong>${escapeHtml(house.notes)}
+              </p>
+            ` : ''}
+
+            <!-- 卡片底部操作按钮 -->
+            <div class="flex items-center justify-end gap-2 pt-1 border-t border-neutral-100">
+              <button type="button" class="btn-edit-house px-3 py-1.5 text-xs font-bold border border-din-ink rounded bg-white text-din-ink hover:bg-neutral-100 active:scale-95 transition"
+                data-id="${house.id}">
+                编辑 / 调分
+              </button>
+              <button type="button" class="btn-delete-house px-3 py-1.5 text-xs font-bold border border-red-300 rounded bg-red-50 text-din-warn hover:bg-red-100 active:scale-95 transition"
+                data-id="${house.id}">
+                删除
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // 绑定卡片内事件
+      listContainer.querySelectorAll('.compare-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.id;
+          if (e.target.checked) {
+            if (state.compareIds.size >= 3) {
+              e.target.checked = false;
+              showToast('最多同时勾选 3 套房源进行横向对比');
+              return;
+            }
+            state.compareIds.add(id);
+          } else {
+            state.compareIds.delete(id);
+          }
+          updateCompareButtonState();
+        });
+      });
+
+      listContainer.querySelectorAll('.btn-edit-house').forEach(btn => {
+        btn.addEventListener('click', () => loadHouseIntoForm(btn.dataset.id));
+      });
+
+      listContainer.querySelectorAll('.btn-delete-house').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = state.houses.find(h => h.id === btn.dataset.id);
+          if (!target) return;
+          showConfirm(
+            '删除房源记录',
+            `确定要删除「${target.title}」的打分记录吗？删除后无法恢复。`,
+            () => {
+              state.houses = state.houses.filter(h => h.id !== target.id);
+              state.compareIds.delete(target.id);
+              saveHouses();
+              renderRankingList();
+              showToast('已删除该房源记录');
+            }
+          );
+        });
+      });
+
+      updateCompareButtonState();
+    }
+
+    function updateCompareButtonState() {
+      const btn = document.getElementById('btn-open-compare');
+      const countSpan = document.getElementById('compare-selected-count');
+      // 清理已不存在的 id
+      const validIds = new Set(state.houses.map(h => h.id));
+      state.compareIds.forEach(id => {
+        if (!validIds.has(id)) state.compareIds.delete(id);
+      });
+
+      const count = state.compareIds.size;
+      countSpan.textContent = count;
+      btn.disabled = count < 2;
+    }
+
+    // 7. 横向并排对比 Modal 渲染
+    function openCompareModal() {
+      const selectedHouses = state.houses
+        .filter(h => state.compareIds.has(h.id))
+        .map(h => ({
+          ...h,
+          totalScore: calculateWeightedScore(h.scores),
+          unitPrice: (h.price && h.area) ? (h.price / h.area).toFixed(2) : '--'
+        }))
+        .sort((a, b) => b.totalScore - a.totalScore);
+
+      if (selectedHouses.length < 2) {
+        showToast('请至少勾选 2 套房源');
+        return;
+      }
+
+      const wrapper = document.getElementById('compare-table-wrapper');
+      const colWidthClass = selectedHouses.length === 2 ? 'w-1/3' : 'w-1/4';
+
+      // 构建对比行
+      const rows = [
+        {
+          label: '加权总分',
+          render: h => {
+            const b = getScoreBadgeInfo(h.totalScore);
+            return `<span class="font-mono text-xl font-extrabold ${b.textClass}">${h.totalScore.toFixed(1)}</span> <span class="block text-[10px] font-bold">${b.label}</span>`;
+          }
+        },
+        {
+          label: '总价 / 单价',
+          render: h => `<div class="font-mono font-extrabold text-sm">${h.price}万</div><div class="font-mono text-[11px] text-din-muted">${h.unitPrice}万/㎡</div>`
+        },
+        {
+          label: '面积 / 格局',
+          render: h => `<div class="font-mono font-bold text-xs">${h.area}㎡</div><div class="text-[11px] text-din-muted">${h.orientation} · ${h.floor}</div>`
+        },
+        ...DIMENSIONS.map(d => ({
+          label: d.name,
+          render: h => {
+            const s = h.scores[d.key] || 0;
+            const maxInRow = Math.max(...selectedHouses.map(item => item.scores[d.key] || 0));
+            const isBest = s === maxInRow && s > 0;
+            return `<span class="font-mono text-sm font-extrabold ${isBest ? 'px-1.5 py-0.5 bg-emerald-100 text-emerald-900 rounded' : 'text-din-ink'}">${s} 分</span>`;
+          }
+        })),
+        {
+          label: '核查标签',
+          render: h => {
+            if (!h.tags || h.tags.length === 0) return '<span class="text-xs text-neutral-400">无</span>';
+            return `<div class="flex flex-col gap-1">${h.tags.map(tid => {
+              const t = RISK_TAGS.find(x => x.id === tid);
+              if (!t) return '';
+              return `<span class="text-[10px] font-bold px-1 py-0.5 rounded ${t.type === 'good' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}">${t.label}</span>`;
+            }).join('')}</div>`;
+          }
+        },
+        {
+          label: '现场备注',
+          render: h => `<p class="text-[11px] text-din-muted leading-snug">${escapeHtml(h.notes || '暂无备注')}</p>`
+        }
+      ];
+
+      wrapper.innerHTML = `
+        <table class="w-full border-collapse bg-white border-1.5 border-din-ink text-left">
+          <thead>
+            <tr class="bg-neutral-100 border-b-1.5 border-din-ink">
+              <th class="p-2.5 text-xs font-extrabold text-din-muted border-r border-neutral-300 w-24">对比维度</th>
+              ${selectedHouses.map(h => `
+                <th class="p-2.5 text-xs font-extrabold text-din-ink border-r last:border-r-0 border-neutral-300 ${colWidthClass}">
+                  ${escapeHtml(h.title)}
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr class="border-b last:border-b-0 border-neutral-200 align-top">
+                <td class="p-2.5 text-xs font-bold bg-neutral-50 text-din-ink border-r border-neutral-300">${r.label}</td>
+                ${selectedHouses.map(h => `
+                  <td class="p-2.5 border-r last:border-r-0 border-neutral-200">${r.render(h)}</td>
+                `).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('compare-modal').classList.remove('hidden');
+    }
+
+    // 8. 表单提交、编辑加载与重置
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('input-title').value.trim();
+      const price = parseFloat(document.getElementById('input-price').value);
+      const area = parseFloat(document.getElementById('input-area').value);
+      const notes = document.getElementById('input-notes').value.trim();
+      const editingId = document.getElementById('house-id').value;
+
+      if (!title) {
+        showToast('请填写小区名称或房号');
+        document.getElementById('input-title').focus();
+        return;
+      }
+      if (!(price > 0) || !(area > 0)) {
+        showToast('请填写有效的报价与建筑面积');
+        return;
+      }
+
+      const record = {
+        id: editingId || ('house_' + Date.now()),
+        title,
+        price,
+        area,
+        orientation: state.currentOrientation,
+        floor: state.currentFloor,
+        scores: { ...state.currentScores },
+        tags: Array.from(state.selectedTags),
+        notes,
+        updatedAt: Date.now()
+      };
+
+      if (editingId) {
+        const index = state.houses.findIndex(h => h.id === editingId);
+        if (index !== -1) {
+          state.houses[index] = record;
+        } else {
+          state.houses.unshift(record);
+        }
+        showToast('房源打分已更新');
+      } else {
+        state.houses.unshift(record);
+        showToast('已保存并加入排行榜');
+      }
+
+      saveHouses();
+      resetForm();
+      renderRankingList();
+      switchTab('list');
+    }
+
+    function loadHouseIntoForm(id) {
+      const house = state.houses.find(h => h.id === id);
+      if (!house) return;
+
+      document.getElementById('house-id').value = house.id;
+      document.getElementById('input-title').value = house.title;
+      document.getElementById('input-price').value = house.price;
+      document.getElementById('input-area').value = house.area;
+      document.getElementById('input-notes').value = house.notes || '';
+
+      state.currentOrientation = house.orientation || '南北通透';
+      state.currentFloor = house.floor || '中间层';
+      state.currentScores = { ...house.scores };
+      state.selectedTags = new Set(house.tags || []);
+
+      document.getElementById('editing-indicator').classList.remove('hidden');
+      document.getElementById('btn-submit-house').querySelector('span').textContent = '更新并保存修改';
+
+      updateUnitPriceDisplay();
+      renderChips();
+      renderDimensionsForm();
+      renderRiskTags();
+      updateLiveFormScore();
+      switchTab('entry');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('house-form').reset();
+      document.getElementById('house-id').value = '';
+      document.getElementById('editing-indicator').classList.add('hidden');
+      document.getElementById('btn-submit-house').querySelector('span').textContent = '保存并计入排行';
+
+      state.currentOrientation = '南北通透';
+      state.currentFloor = '中间层';
+      DIMENSIONS.forEach(d => state.currentScores[d.key] = 8);
+      state.selectedTags = new Set(['tax_free', 'no_lease']);
+
+      updateUnitPriceDisplay();
+      renderChips();
+      renderDimensionsForm();
+      renderRiskTags();
+      updateLiveFormScore();
+    }
+
+    // 9. 导出 CSV（带 UTF-8 BOM 防 Excel 乱码）
+    function exportToCSV() {
+      if (state.houses.length === 0) {
+        showToast('当前没有可导出的房源数据');
+        return;
+      }
+
+      const ranked = state.houses
+        .map(h => ({
+          ...h,
+          totalScore: calculateWeightedScore(h.scores),
+          unitPrice: (h.price && h.area) ? (h.price / h.area).toFixed(2) : ''
+        }))
+        .sort((a, b) => b.totalScore - a.totalScore);
+
+      const headers = [
+        '排名', '小区与房号', '加权总分(100分制)', '评级',
+        '报价(万元)', '建面(㎡)', '单价(万/㎡)', '朝向', '楼层',
+        ...DIMENSIONS.map(d => `${d.name}(10分制)`),
+        '核查标签', '现场实勘备注'
+      ];
+
+      const csvRows = [headers.join(',')];
+
+      ranked.forEach((h, idx) => {
+        const badge = getScoreBadgeInfo(h.totalScore);
+        const tagLabels = (h.tags || [])
+          .map(tid => RISK_TAGS.find(t => t.id === tid)?.label || '')
+          .filter(Boolean)
+          .join(' / ');
+
+        const row = [
+          idx + 1,
+          escapeCsvCell(h.title),
+          h.totalScore.toFixed(1),
+          badge.label,
+          h.price,
+          h.area,
+          h.unitPrice,
+          escapeCsvCell(h.orientation),
+          escapeCsvCell(h.floor),
+          ...DIMENSIONS.map(d => h.scores[d.key] || 0),
+          escapeCsvCell(tagLabels),
+          escapeCsvCell(h.notes || '')
+        ];
+        csvRows.push(row.join(','));
+      });
+
+      // 添加 UTF-8 BOM (\uFEFF) 确保 Windows/Mac Excel 直接双击打开不乱码
+      const csvContent = '\uFEFF' + csvRows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `北京看房量化打分表_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('CSV 表格已导出');
+    }
+
+    function escapeCsvCell(val) {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 10. 视图切换与交互辅助函数
+    function switchTab(tabName) {
+      const entryView = document.getElementById('view-entry');
+      const listView = document.getElementById('view-list');
+      const tabEntryBtn = document.getElementById('tab-entry');
+      const tabListBtn = document.getElementById('tab-list');
+
+      if (tabName === 'entry') {
+        entryView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        tabEntryBtn.className = 'py-2.5 px-3 rounded text-sm font-extrabold flex items-center justify-center gap-2 bg-din-ink text-white shadow-xs transition';
+        tabListBtn.className = 'py-2.5 px-3 rounded text-sm font-extrabold flex items-center justify-center gap-2 text-din-ink hover:bg-white/60 transition';
+      } else {
+        entryView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        tabListBtn.className = 'py-2.5 px-3 rounded text-sm font-extrabold flex items-center justify-center gap-2 bg-din-ink text-white shadow-xs transition';
+        tabEntryBtn.className = 'py-2.5 px-3 rounded text-sm font-extrabold flex items-center justify-center gap-2 text-din-ink hover:bg-white/60 transition';
+        renderRankingList();
+      }
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter px-4 py-2 bg-din-ink text-white text-xs font-bold rounded border border-neutral-600 shadow-lg whitespace-nowrap';
+      el.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (container.contains(el)) {
+          container.removeChild(el);
+        }
+      }, 2400);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const okBtn = document.getElementById('confirm-ok');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // 11. 初始化绑定
+    document.addEventListener('DOMContentLoaded', () => {
+      // 渲染初始 UI
+      renderWeightsPanel();
+      renderChips();
+      renderDimensionsForm();
+      renderRiskTags();
+      updateLiveFormScore();
+      renderRankingList();
+
+      // 权重面板折叠切换
+      document.getElementById('toggle-weights').addEventListener('click', () => {
+        const panel = document.getElementById('weights-panel');
+        const chevron = document.getElementById('weight-chevron');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden');
+        chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // 恢复默认权重
+      document.getElementById('btn-default-weights').addEventListener('click', () => {
+        DIMENSIONS.forEach(d => state.weights[d.key] = d.defaultWeight);
+        saveWeights();
+        renderWeightsPanel();
+        renderDimensionsForm();
+        updateLiveFormScore();
+        renderRankingList();
+        showToast('已恢复默认权重配比');
+      });
+
+      // 视图 Tab 切换
+      document.getElementById('tab-entry').addEventListener('click', () => switchTab('entry'));
+      document.getElementById('tab-list').addEventListener('click', () => switchTab('list'));
+      document.getElementById('btn-go-add').addEventListener('click', () => {
+        resetForm();
+        switchTab('entry');
+      });
+
+      // 报价与面积输入实时算单价
+      document.getElementById('input-price').addEventListener('input', updateUnitPriceDisplay);
+      document.getElementById('input-area').addEventListener('input', updateUnitPriceDisplay);
+
+      // 表单提交与清空
+      document.getElementById('house-form').addEventListener('submit', handleFormSubmit);
+      document.getElementById('btn-clear-form').addEventListener('click', () => {
+        resetForm();
+        showToast('表单已清空');
+      });
+
+      // 横向对比 Modal
+      document.getElementById('btn-open-compare').addEventListener('click', openCompareModal);
+      document.getElementById('btn-close-compare').addEventListener('click', () => {
+        document.getElementById('compare-modal').classList.add('hidden');
+      });
+      document.getElementById('compare-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'compare-modal') {
+          document.getElementById('compare-modal').classList.add('hidden');
+        }
+      });
+
+      // 导出 CSV
+      document.getElementById('btn-export-csv').addEventListener('click', exportToCSV);
+
+      // 重置示例或清空全部数据
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        showConfirm(
+          '清空全部看房记录',
+          '是否清空当前所有已保存的房源数据？（清空后你将拥有一个干净的空白打分台，随时开始实地录入）',
+          () => {
+            state.houses = [];
+            state.compareIds.clear();
+            saveHouses();
+            renderRankingList();
+            resetForm();
+            showToast('已清空所有房源记录');
+          }
+        );
+      });
+    });
+  </script>
+</body>
+</html>
