@@ -2073,16 +2073,16 @@
       document.getElementById('field-edit-id').value = rec.id;
       document.getElementById('field-community').value = rec.community || '';
       document.getElementById('field-unit').value = rec.unit || '';
-      document.getElementById('field-cur-floor').value = (rec.curFloor !== undefined && rec.curFloor !== null && rec.curFloor !== '') ? rec.curFloor : '';
-      document.getElementById('field-tot-floor').value = (rec.totFloor !== undefined && rec.totFloor !== null && rec.totFloor !== '') ? rec.totFloor : '';
-      document.getElementById('field-year').value = (rec.year !== undefined && rec.year !== null) ? rec.year : '';
-      document.getElementById('field-subway-min').value = (rec.subwayMin !== undefined && rec.subwayMin !== null && rec.subwayMin !== '') ? rec.subwayMin : '';
-      document.getElementById('field-area').value = (rec.area !== undefined && rec.area !== null && rec.area !== '') ? rec.area : '';
-      document.getElementById('field-inner-area').value = (rec.innerArea !== undefined && rec.innerArea !== null && rec.innerArea !== '') ? rec.innerArea : '';
-      document.getElementById('field-list-price').value = (rec.listPrice !== undefined && rec.listPrice !== null && rec.listPrice !== '') ? rec.listPrice : '';
-      document.getElementById('field-target-price').value = (rec.targetPrice !== undefined && rec.targetPrice !== null && rec.targetPrice !== '') ? rec.targetPrice : '';
-      document.getElementById('field-comp-unit-price').value = (rec.compUnitPrice !== undefined && rec.compUnitPrice !== null && rec.compUnitPrice !== '') ? rec.compUnitPrice : '';
-      document.getElementById('field-orig-price').value = (rec.origPrice !== undefined && rec.origPrice !== null && rec.origPrice !== '') ? rec.origPrice : 40;
+      document.getElementById('field-cur-floor').value = rec.curFloor || '';
+      document.getElementById('field-tot-floor').value = rec.totFloor || '';
+      document.getElementById('field-year').value = rec.year || '';
+      document.getElementById('field-subway-min').value = rec.subwayMin || '';
+      document.getElementById('field-area').value = rec.area || '';
+      document.getElementById('field-inner-area').value = rec.innerArea || '';
+      document.getElementById('field-list-price').value = rec.listPrice || '';
+      document.getElementById('field-target-price').value = rec.targetPrice || '';
+      document.getElementById('field-comp-unit-price').value = rec.compUnitPrice || '';
+      document.getElementById('field-orig-price').value = rec.origPrice || 40;
 
       state.zone = rec.zone || '青年路';
       state.buildingForm = rec.buildingForm || '带电梯板楼';
@@ -2204,7 +2204,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[10px] font-bold">RANK #${idx + 1} · ${escapeHtml(item.zone || '朝青')}</span>
-                    <span class="font-mono-din px-1.5 py-0.5 text-[10px] font-bold ${item.floorEval.pillCls}">${item.curFloor || '--'}/${item.totFloor || '--'}层</span>
+                    <span class="font-mono-din px-1.5 py-0.5 text-[10px] font-bold ${item.floorEval.pillCls}">${item.curFloor}/${item.totFloor}层</span>
                   </div>
                   <h3 class="text-sm font-black text-[#111111] mt-1 break-all">
                     ${escapeHtml(item.community)} ${item.unit ? '· ' + escapeHtml(item.unit) : ''}
@@ -2213,7 +2213,7 @@
                     <span class="px-1.5 py-0.5 text-[10px] font-black ${item.decision.cls}">${item.decision.label}</span>
                   </div>
                   <div class="font-mono-din text-[11px] text-zinc-600 mt-1">
-                    预期<strong class="text-[#111111]">${item.targetPrice || '--'}万</strong> · 落地<strong class="text-[#E64A19]">${item.targetPrice ? item.tax.allInTotal.toFixed(1) + '万' : '--'}</strong> · ${item.area || '--'}㎡(得房${item.eff})
+                    预期<strong class="text-[#111111]">${item.targetPrice}万</strong> · 落地<strong class="text-[#E64A19]">${item.tax.allInTotal.toFixed(1)}万</strong> · ${item.area}㎡(得房${item.eff})
                   </div>
                 </div>
               </div>
@@ -2429,7 +2429,7 @@
       const verifies = rec.verifies || [];
 
       return [
-        `=== 北京朝青两居室量化评估档案 V2.5 ===`,
+        `=== 北京朝青两居室量化评估档案 V2.4 ===`,
         `评估日期：${rec.date || ''}`,
         `小区及房号：${rec.community} ${rec.unit || ''}（${rec.zone || '朝青'}）`,
         `基础属性：两居室 · ${rec.buildingForm} · ${rec.orientation} · ${rec.curFloor}/${rec.totFloor}层(${floorEval.label}) · ${rec.year || '--'}年 · 地铁步行${rec.subwayMin || '--'}分`,
@@ -2524,7 +2524,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `朝青两居量化评估V2.5_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `朝青两居量化评估V2.4_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2625,11 +2625,10 @@
         '次卧略小', '', '',
         '核实近3个月同户型成交底价', '', ''
       ];
-      const csvText = '﻿' + [
+      const csvText = '\uFEFF' + [
         CSV_TEMPLATE_HEADERS.join(','),
-        sampleRow.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
-      ].join('
-');
+        sampleRow.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')
+      ].join('\n');
 
       const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2644,7 +2643,7 @@
     }
 
     function parseCsvRows(text) {
-      const clean = text.replace(/^﻿/, '');
+      const clean = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];
       let row = [];
       let cell = '';
@@ -2668,15 +2667,13 @@
           } else if (ch === ',') {
             row.push(cell.trim());
             cell = '';
-          } else if (ch === '' && next === '
-') {
+          } else if (ch === '\r' && next === '\n') {
             row.push(cell.trim());
             rows.push(row);
             row = [];
             cell = '';
             i++;
-          } else if (ch === '
-' || ch === '') {
+          } else if (ch === '\n' || ch === '\r') {
             row.push(cell.trim());
             rows.push(row);
             row = [];
@@ -2825,7 +2822,6 @@
               ? rawTags.split(/[;；、,|]/).map(t => t.trim()).filter(Boolean)
               : [];
 
-            // 初始化默认 3 分中性分，并对已提供的客观字段自动算分；缺失字段保持客观默认不报错
             const subScores = {};
             ALL_SUBS.forEach(s => { subScores[s.id] = 3.0; });
             subScores['B1'] = getOrientationSuggestedB1(orientation);
@@ -2901,7 +2897,7 @@
 
           saveRecords(true);
           renderArchiveView();
-          showToast(`成功导入 ${importedCount} 套房源并已同步云端！`);
+          showToast('成功导入 ' + importedCount + ' 套房源并已同步云端！');
         } catch (err) {
           showToast('CSV 解析失败，请确认文件为 UTF-8 编码 CSV');
         }
