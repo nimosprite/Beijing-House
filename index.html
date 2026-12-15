@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.2</title>
+  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
@@ -121,7 +121,7 @@
           <div class="w-3 h-8 bg-[#E64A19] border border-[#111111] shrink-0"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-mono-din text-[10px] font-bold tracking-wider text-zinc-500 uppercase">HOME AUDIT // 朝青两居 V2.2</span>
+              <span class="font-mono-din text-[10px] font-bold tracking-wider text-zinc-500 uppercase">HOME AUDIT // 朝青两居 V2.3</span>
               <span id="header-floor-badge" class="font-mono-din px-1.5 py-0.2 bg-emerald-600 text-white text-[10px] font-bold">中高层4分</span>
             </div>
             <div id="header-auto-verdict" class="text-xs font-black text-[#111111] truncate mt-0.5">
@@ -148,32 +148,32 @@
       </div>
 
       <!-- 三个导航 Tab -->
-      <nav class="grid grid-cols-3 gap-1.5">
+      <nav class="grid grid-cols-3 gap-1">
         <button id="tab-btn-audit" type="button"
-          class="h-9 px-1 border border-[#111111] bg-[#111111] text-white font-mono-din text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap">
-          <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          class="min-w-0 h-9 px-1 border border-[#111111] bg-[#111111] text-white font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden">
+          <svg class="svg-icon hidden xs:inline-block" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
             <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
           </svg>
-          <span>01 // 录入与评估</span>
+          <span class="truncate">01 录入评估</span>
         </button>
 
         <button id="tab-btn-archive" type="button"
-          class="h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap">
-          <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          class="min-w-0 h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden">
+          <svg class="svg-icon hidden xs:inline-block" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
             <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
             <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
           </svg>
-          <span>02 // 房源对比库(<span id="archive-count-badge">0</span>)</span>
+          <span class="truncate">02 对比库(<span id="archive-count-badge">0</span>)</span>
         </button>
 
         <button id="tab-btn-weights" type="button"
-          class="h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap">
-          <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          class="min-w-0 h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden">
+          <svg class="svg-icon hidden xs:inline-block" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
             <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
             <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
           </svg>
-          <span>03 // 权重配置</span>
+          <span class="truncate">03 权重配置</span>
         </button>
       </nav>
     </div>
@@ -356,12 +356,12 @@
               class="w-full h-9 px-2.5 border border-[#111111] bg-white font-mono-din font-bold text-[#111111]" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <div class="text-[11px] font-extrabold text-zinc-700 mb-1">持有年限</div>
               <div id="chips-deed-years" class="grid grid-cols-3 gap-1"></div>
             </div>
-            <div>
+            <div class="min-w-0">
               <div class="text-[11px] font-extrabold text-zinc-700 mb-1">计税网签价口径</div>
               <div id="chips-tax-base" class="grid grid-cols-2 gap-1"></div>
             </div>
@@ -607,7 +607,7 @@
         </div>
 
         <div class="bg-zinc-100 border border-zinc-300 p-2.5 text-[11px] text-zinc-700 leading-relaxed">
-          拖动滑块可自由调整任意维度的比重（默认：A总价22%、B户型楼层23%、C小区物业20%、D交通13%、E质量10%、F流动性5%、G直觉气场7%），系统自动按 100% 归一化折算并同步刷新所有房源排名与纯居住素质分。
+          拖动滑块可自由调整任意维度的比重（默认：A总价24%、B户型楼层23%、C小区物业22%、D交通13%、E质量9%、F流动性6%、G直觉气场3%），系统自动按 100% 归一化折算并同步刷新所有房源排名与纯居住素质分。
         </div>
 
         <div id="weights-sliders-list" class="space-y-3"></div>
@@ -702,22 +702,22 @@
   <script>
     /**
      * =========================================================================
-     * BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.2
+     * BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.3
      * 基于 V2.1 精准微调：移除 P1-P4 标签，新增「纯居住素质分（抛开价格，100分制）」双核对比
      * =========================================================================
      */
     const STORAGE_KEY_RECORDS = 'beijing_home_audit_v21_records';
-    const STORAGE_KEY_WEIGHTS = 'beijing_home_audit_v21_weights';
+    const STORAGE_KEY_WEIGHTS = 'beijing_home_audit_v23_weights';
 
     // 默认七大维度权重（合计 100%）
     const DEFAULT_WEIGHTS = {
-      A: 22, // 总价与税费成本
+      A: 24, // 总价与税费成本
       B: 23, // 户型采光与楼层
-      C: 20, // 小区纯粹度与物业
+      C: 22, // 小区纯粹度与物业
       D: 13, // 交通与生活配套
-      E: 10, // 房屋硬件与质量
-      F: 5,  // 未来转售流动性
-      G: 7   // 直觉与气场匹配
+      E: 9,  // 房屋硬件与质量
+      F: 6,  // 未来转售流动性
+      G: 3   // 直觉与气场匹配
     };
 
     // 纯居住素质维度（抛开价格A与变现流动性F，仅保留决定居住体验的 B+C+D+E+G）
@@ -1317,7 +1317,7 @@
       const dyBox = document.getElementById('chips-deed-years');
       dyBox.innerHTML = HOLDING_PERIODS.map(d => {
         const active = state.holdingPeriod === d;
-        return `<button type="button" data-val="${d}" class="h-8 px-1 border border-[#111111] text-[10px] font-extrabold whitespace-nowrap ${
+        return `<button type="button" data-val="${d}" class="min-w-0 h-8 px-1 border border-[#111111] text-[11px] font-extrabold truncate ${
           active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
         }">${d}</button>`;
       }).join('');
@@ -1331,7 +1331,7 @@
       const tbBox = document.getElementById('chips-tax-base');
       tbBox.innerHTML = TAX_BASES.map(t => {
         const active = state.taxBase === t.key;
-        return `<button type="button" data-val="${t.key}" class="h-8 px-1 border border-[#111111] text-[10px] font-extrabold whitespace-nowrap ${
+        return `<button type="button" data-val="${t.key}" class="min-w-0 h-8 px-1 border border-[#111111] text-[11px] font-extrabold truncate ${
           active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
         }">${t.label}</button>`;
       }).join('');
@@ -2338,7 +2338,7 @@
       const verifies = rec.verifies || [];
 
       return [
-        `=== 北京朝青两居室量化评估档案 V2.2 ===`,
+        `=== 北京朝青两居室量化评估档案 V2.3 ===`,
         `评估日期：${rec.date || ''}`,
         `小区及房号：${rec.community} ${rec.unit || ''}（${rec.zone || '朝青'}）`,
         `基础属性：两居室 · ${rec.buildingForm} · ${rec.orientation} · ${rec.curFloor}/${rec.totFloor}层(${floorEval.label}) · ${rec.year || '--'}年 · 地铁步行${rec.subwayMin || '--'}分`,
@@ -2433,7 +2433,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `朝青两居量化评估V2.2_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `朝青两居量化评估V2.3_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2456,8 +2456,8 @@
       };
       const footer = document.getElementById('sticky-footer-bar');
 
-      const activeCls = 'h-9 px-1 border border-[#111111] bg-[#111111] text-white font-mono-din text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap';
-      const inactiveCls = 'h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap';
+      const activeCls = 'min-w-0 h-9 px-1 border border-[#111111] bg-[#111111] text-white font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden';
+      const inactiveCls = 'min-w-0 h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden';
 
       Object.keys(views).forEach(k => {
         if (k === viewName) {
