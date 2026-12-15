@@ -459,7 +459,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="min-w-0">
               <div class="text-[11px] font-medium text-[#6E6E73] mb-1">持有年限</div>
-              <div id="chips-deed-years" class="grid grid-cols-3 gap-1"></div>
+              <div id="chips-deed-years" class="grid grid-cols-4 gap-1"></div>
             </div>
             <div class="min-w-0">
               <div class="text-[11px] font-medium text-[#6E6E73] mb-1">计税网签价口径</div>
@@ -984,7 +984,7 @@
     const ORIENTATIONS = ['南北通透', '东南', '西南', '纯南', '东或西', '纯北'];
 
     const HOUSE_NATURES = ['普通商品房', '二类经济适用房', '一类经济适用房', '央产房(已购公房)'];
-    const HOLDING_PERIODS = ['满五唯一', '满二不唯一', '不满二'];
+    const HOLDING_PERIODS = ['满五唯一', '满五不唯一', '满二不唯一', '不满二'];
     const TAX_BASES = [
       { key: '90', label: '网签按90%核定' },
       { key: '100', label: '按全额成交价' }
@@ -1262,10 +1262,10 @@
       const deedRate = area <= 90 ? 0.01 : 0.015;
       const deedTax = assessedPrice * deedRate;
 
-      // 2. 增值税：满二及以上免征；不满二按全额5.3%
+      // 2. 增值税：满五唯一、满五不唯一、满二不唯一均免征；不满二按全额5.3%
       const vatTax = holdingPeriod === '不满二' ? (assessedPrice * 0.053) : 0;
 
-      // 3. 个人所得税：满五唯一免征；其他情况按核定全额1%估算
+      // 3. 个人所得税：仅“满五唯一”免征；“满五不唯一”、“满二不唯一”、“不满二”按核定全额1%估算
       const pitTax = holdingPeriod === '满五唯一' ? 0 : (assessedPrice * 0.01);
 
       // 4. 土地出让金
@@ -1273,7 +1273,12 @@
       let policyNote = '';
       if (houseNature === '普通商品房') {
         landFee = 0;
-        policyNote = `普通商品房（${holdingPeriod}）：无土地出让金；契税按网签核定价(${Math.round(taxRatio * 100)}%)的${area <= 90 ? '1%' : '1.5%'}测算。`;
+        const pitDesc = holdingPeriod === '满五唯一'
+          ? '满五唯一免征个税与增值税'
+          : (holdingPeriod === '满五不唯一'
+            ? '满五不唯一免征增值税，个税按核定1%估算(有完整原值凭证时实操可核对差额20%/核定口径)'
+            : (holdingPeriod === '满二不唯一' ? '满二不唯一免征增值税，个税按核定1%估算' : '不满二按5.3%增值税与1%个税估算'));
+        policyNote = `普通商品房（${holdingPeriod}）：${pitDesc}；无土地出让金，契税按网签核定价(${Math.round(taxRatio * 100)}%)的${area <= 90 ? '1%' : '1.5%'}测算。`;
       } else if (houseNature === '二类经济适用房') {
         // 按计税价格的 3% 补交土地出让金
         landFee = assessedPrice * 0.03;
