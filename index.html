@@ -7,8 +7,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
-       SWISS GRID / DIN 工业工程仪表盘风格 · iOS Safari & 微信浏览器深度适配
+       APPLE HUMAN INTERFACE GUIDELINES (HIG) · 极简纯白高呼吸感 + 亮橙色视觉锚点
+       保留全部 121 个 DOM ID、全部计算/同步/CSV/Gist 逻辑与语义色 badge
        ========================================================================= */
+    :root {
+      --apple-bg: #F5F5F7;
+      --apple-card: #FFFFFF;
+      --apple-grouped: #F2F2F7;
+      --apple-ink: #1D1D1F;
+      --apple-sub: #6E6E73;
+      --apple-hairline: rgba(60, 60, 67, 0.12);
+      --apple-orange: #FF5A00;
+      --apple-orange-soft: rgba(255, 90, 0, 0.10);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -17,9 +29,9 @@
     html {
       -webkit-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
-      background-color: #F4F4F2;
-      color: #111111;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--apple-bg);
+      color: var(--apple-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     body {
@@ -28,12 +40,10 @@
       width: 100%;
       min-height: 100vh;
       overflow-x: hidden;
-      background-color: #F4F4F2;
-      background-image:
-        linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
-      background-size: 20px 20px;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      background-color: var(--apple-bg);
+      color: var(--apple-ink);
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
     }
 
     .app-container {
@@ -44,7 +54,7 @@
     }
 
     .font-mono-din {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       font-variant-numeric: tabular-nums;
     }
 
@@ -54,7 +64,7 @@
       flex-shrink: 0;
     }
 
-    /* 16px 字号防止 iPhone Safari 点击输入框自动放大画面 */
+    /* iOS 原生输入框：16px 防缩放 + 柔和圆角与高聚焦反馈 */
     input[type="text"],
     input[type="number"],
     input[type="date"],
@@ -63,17 +73,25 @@
       line-height: 1.35;
       -webkit-appearance: none;
       appearance: none;
-      border-radius: 2px;
+      border-radius: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    /* 工业级粗滑块 */
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--apple-orange) !important;
+      box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.14);
+    }
+
+    /* Apple 风格精细滑块 */
     input[type="range"].din-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 8px;
-      background: #D4D4D8;
-      border: 1px solid #111111;
+      height: 5px;
+      background: #E5E5EA;
+      border-radius: 999px;
       outline: none;
     }
     input[type="range"].din-slider::-webkit-slider-thumb {
@@ -81,20 +99,84 @@
       appearance: none;
       width: 22px;
       height: 22px;
-      background: #E64A19;
-      border: 1.5px solid #111111;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--apple-orange);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
       cursor: pointer;
     }
 
+    /* Apple 卡片分组容器 */
     .din-card {
-      background-color: #FFFFFF;
-      border: 1.5px solid #111111;
-      box-shadow: 3px 3px 0px #111111;
+      background-color: var(--apple-card);
+      border: 1px solid var(--apple-hairline);
+      border-radius: 18px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.035);
     }
 
     .din-card-flat {
-      background-color: #FFFFFF;
-      border: 1px solid #111111;
+      background-color: var(--apple-card);
+      border: 1px solid var(--apple-hairline);
+      border-radius: 14px;
+    }
+
+    /* 统一按钮圆角 */
+    button {
+      border-radius: 10px;
+      transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.985);
+    }
+
+    /* 保持语义彩色标签与徽章的清晰辨识度 */
+    .bg-emerald-600, .bg-emerald-700, .bg-emerald-800 {
+      background-color: #16A34A !important;
+      color: #FFFFFF !important;
+    }
+    .bg-blue-600 {
+      background-color: #2563EB !important;
+      color: #FFFFFF !important;
+    }
+    .bg-amber-500, .bg-amber-600 {
+      background-color: #D97706 !important;
+      color: #FFFFFF !important;
+    }
+    .bg-red-600 {
+      background-color: #DC2626 !important;
+      color: #FFFFFF !important;
+    }
+    .bg-amber-100 {
+      background-color: #FEF3C7 !important;
+      color: #78350F !important;
+      border-color: #F59E0B !important;
+    }
+    .bg-emerald-100 {
+      background-color: #DCFCE7 !important;
+      color: #14532D !important;
+    }
+    .bg-emerald-50 {
+      background-color: #F0FDF4 !important;
+      border-color: #86EFAC !important;
+    }
+    .bg-red-50 {
+      background-color: #FEF2F2 !important;
+      border-color: #FCA5A5 !important;
+    }
+
+    /* 极简顶部毛玻璃栏与底部吸底栏 */
+    .apple-header {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--apple-hairline);
+    }
+
+    .apple-footer {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--apple-hairline);
     }
 
     .safe-bottom-bar {
@@ -102,77 +184,70 @@
     }
 
     @keyframes toastPop {
-      from { opacity: 0; transform: translate(-50%, 10px); }
+      from { opacity: 0; transform: translate(-50%, 8px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
     .toast-anim {
       animation: toastPop 0.18s ease-out forwards;
     }
   </style>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Home Audit" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
 </head>
 <body>
 
   <!-- ==================== 顶部固定状态仪表盘与三 Tab 导航 ==================== -->
-  <header class="sticky top-0 z-40 bg-white border-b-2 border-[#111111]">
-    <div class="app-container px-3 pt-2.5 pb-2">
-      <!-- 顶部实时核心指标条 -->
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-3 h-8 bg-[#E64A19] border border-[#111111] shrink-0"></div>
+  <header class="sticky top-0 z-40 apple-header">
+    <div class="app-container px-3.5 pt-2.5 pb-2.5">
+      <!-- 顶部实时核心指标条：与图标呼应的左侧亮橙色竖条 + 极简双核分值 -->
+      <div class="flex items-center justify-between gap-2.5 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-1.5 h-9 rounded-full bg-[#FF5A00] shrink-0"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-mono-din text-[10px] font-bold tracking-wider text-zinc-500 uppercase">HOME AUDIT // 朝青两居 V2.6</span>
-              <span id="header-floor-badge" class="font-mono-din px-1.5 py-0.2 bg-emerald-600 text-white text-[10px] font-bold">中高层4分</span>
+              <span class="font-mono-din text-[10px] font-semibold tracking-wider text-[#6E6E73] uppercase">home audit · 朝青两居 V2.6</span>
+              <span id="header-floor-badge" class="font-mono-din px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">中高层4分</span>
             </div>
-            <div id="header-auto-verdict" class="text-xs font-black text-[#111111] truncate mt-0.5">
+            <div id="header-auto-verdict" class="text-[13px] font-bold text-[#1D1D1F] truncate mt-0.5">
               【优秀备选 // 值得带家人复看】
             </div>
           </div>
         </div>
 
-        <!-- 实时双核总分大数字：综合总分 + 纯居住素质分（抛开价格） -->
-        <div class="flex items-stretch shrink-0 border border-[#111111]">
-          <div class="bg-[#111111] text-white px-2 py-1 text-right">
-            <div class="font-mono-din text-[8px] text-zinc-400 leading-none">综合总分</div>
-            <div class="font-mono-din text-base font-black leading-tight text-[#E64A19] mt-0.5">
+        <!-- 实时双核总分胶囊组：综合总分 + 纯居住素质分 -->
+        <div class="flex items-stretch shrink-0 bg-[#F2F2F7] rounded-xl p-0.5 border border-black/5">
+          <div class="bg-[#1D1D1F] text-white px-2.5 py-1 rounded-[10px] text-right">
+            <div class="text-[9px] text-zinc-300 leading-none font-medium">综合总分</div>
+            <div class="font-mono-din text-[15px] font-extrabold leading-tight text-[#FF5A00] mt-0.5">
               <span id="header-total-score">81.5</span><span class="text-[9px] text-zinc-400 font-normal">/100</span>
             </div>
           </div>
-          <div class="bg-zinc-900 text-white px-2 py-1 text-right border-l border-zinc-700">
-            <div class="font-mono-din text-[8px] text-emerald-400 leading-none">纯居住分</div>
-            <div class="font-mono-din text-base font-black leading-tight text-emerald-400 mt-0.5">
-              <span id="header-living-score">82.0</span><span class="text-[9px] text-zinc-400 font-normal">/100</span>
+          <div class="px-2.5 py-1 text-right">
+            <div class="text-[9px] text-emerald-700 leading-none font-semibold">纯居住分</div>
+            <div class="font-mono-din text-[15px] font-extrabold leading-tight text-emerald-700 mt-0.5">
+              <span id="header-living-score">82.0</span><span class="text-[9px] text-[#6E6E73] font-normal">/100</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 三个导航 Tab -->
-      <nav class="grid grid-cols-3 gap-1">
+      <!-- iOS 分段控制器 (Segmented Control) 三 Tab 导航 -->
+      <nav class="grid grid-cols-3 gap-1 bg-[#E9E9EE] p-1 rounded-xl">
         <button id="tab-btn-audit" type="button"
-          class="min-w-0 h-9 px-1 border border-[#111111] bg-[#111111] text-white font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden">
-          <svg class="svg-icon hidden xs:inline-block" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
-            <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-          </svg>
+          class="min-w-0 h-8 px-2 rounded-[9px] bg-white text-[#1D1D1F] shadow-sm text-xs font-bold flex items-center justify-center gap-1 overflow-hidden">
           <span class="truncate">01 录入评估</span>
         </button>
 
         <button id="tab-btn-archive" type="button"
-          class="min-w-0 h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden">
-          <svg class="svg-icon hidden xs:inline-block" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
-            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
-          </svg>
+          class="min-w-0 h-8 px-2 rounded-[9px] bg-transparent text-[#6E6E73] text-xs font-semibold flex items-center justify-center gap-1 overflow-hidden">
           <span class="truncate">02 对比库(<span id="archive-count-badge">0</span>)</span>
         </button>
 
         <button id="tab-btn-weights" type="button"
-          class="min-w-0 h-9 px-1 border border-[#111111] bg-white text-[#111111] font-mono-din text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-0.5 overflow-hidden">
-          <svg class="svg-icon hidden xs:inline-block" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
-            <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
-            <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
-          </svg>
+          class="min-w-0 h-8 px-2 rounded-[9px] bg-transparent text-[#6E6E73] text-xs font-semibold flex items-center justify-center gap-1 overflow-hidden">
           <span class="truncate">03 权重配置</span>
         </button>
       </nav>
@@ -180,7 +255,7 @@
   </header>
 
   <!-- ==================== 主工作区容器 ==================== -->
-  <main class="app-container px-3 pt-3.5">
+  <main class="app-container px-3.5 pt-3.5">
 
     <!-- =======================================================================
          VIEW 01: 录入与评估 (Audit & Auto Calculator)
@@ -189,13 +264,13 @@
       <input type="hidden" id="field-edit-id" value="" />
 
       <!-- 第一部分：朝青两居基础盘面与北京税费精算 -->
-      <div class="din-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between border-b border-[#111111] pb-2">
+      <div class="din-card p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2">
-            <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[11px] font-bold">PART.01</span>
-            <h2 class="text-sm font-black text-[#111111]">朝青两居基础盘面与税费精算</h2>
+            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.01</span>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F]">朝青两居基础盘面与税费精算</h2>
           </div>
-          <span id="editing-indicator" class="hidden font-mono-din px-2 py-0.5 bg-[#E64A19] text-white text-[10px] font-bold">
+          <span id="editing-indicator" class="hidden px-2.5 py-0.5 rounded-full bg-[#FF5A00] text-white text-[11px] font-semibold">
             编辑中
           </span>
         </div>
@@ -203,118 +278,118 @@
         <!-- 小区名称 + 楼栋房号 -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="min-w-0">
-            <label for="field-community" class="block text-xs font-extrabold text-zinc-800 mb-1">小区名称 *</label>
+            <label for="field-community" class="block text-xs font-semibold text-[#1D1D1F] mb-1">小区名称 *</label>
             <input id="field-community" type="text" placeholder="如：华纺易城"
-              class="w-full h-10 px-2.5 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-bold text-[#111111]" />
+              class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-semibold text-[#1D1D1F]" />
           </div>
           <div class="min-w-0">
-            <label for="field-unit" class="block text-xs font-extrabold text-zinc-800 mb-1">楼栋 / 单元房号</label>
+            <label for="field-unit" class="block text-xs font-semibold text-[#1D1D1F] mb-1">楼栋 / 单元房号</label>
             <input id="field-unit" type="text" placeholder="如：北区6号楼502"
-              class="w-full h-10 px-2.5 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-[#111111]" />
+              class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-[#1D1D1F]" />
           </div>
         </div>
 
         <!-- 所在板块 -->
         <div>
-          <div class="text-xs font-extrabold text-zinc-800 mb-1.5">所在板块</div>
-          <div id="chips-zone" class="grid grid-cols-5 gap-1"></div>
+          <div class="text-xs font-semibold text-[#6E6E73] mb-1.5">所在板块</div>
+          <div id="chips-zone" class="grid grid-cols-5 gap-1.5"></div>
         </div>
 
         <!-- 建筑类型 -->
         <div>
-          <div class="text-xs font-extrabold text-zinc-800 mb-1.5">建筑类型（默认锁定两居室）</div>
+          <div class="text-xs font-semibold text-[#6E6E73] mb-1.5">建筑类型（默认锁定两居室）</div>
           <div id="chips-building-form" class="grid grid-cols-2 gap-1.5"></div>
         </div>
 
         <!-- 主要朝向 -->
         <div>
-          <div class="text-xs font-extrabold text-zinc-800 mb-1.5">主要朝向</div>
+          <div class="text-xs font-semibold text-[#6E6E73] mb-1.5">主要朝向</div>
           <div id="chips-orientation" class="grid grid-cols-6 gap-1"></div>
         </div>
 
         <!-- 梯户比（几梯几户）与自动评分联动至 B 维度 -->
-        <div class="pt-1.5 border-t border-zinc-200 space-y-1.5">
+        <div class="pt-2.5 border-t border-black/[0.07] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-zinc-800">梯户比（几梯几户 · 联动计入 B 维度）</span>
-            <span id="elevator-eval-pill" class="font-mono-din text-[10px] font-black px-2 py-0.5 bg-emerald-600 text-white">
+            <span class="text-xs font-semibold text-[#1D1D1F]">梯户比（几梯几户 · 联动计入 B 维度）</span>
+            <span id="elevator-eval-pill" class="font-mono-din text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
               1梯2户 · 5.0分
             </span>
           </div>
-          <div id="chips-elevator-presets" class="grid grid-cols-5 gap-1"></div>
+          <div id="chips-elevator-presets" class="grid grid-cols-5 gap-1.5"></div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="flex items-center gap-1.5 bg-zinc-50 border border-[#111111] px-2 h-9">
-              <span class="text-[11px] font-extrabold text-zinc-700 shrink-0">电梯数</span>
+            <div class="flex items-center gap-1.5 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2.5 h-9">
+              <span class="text-xs font-medium text-[#6E6E73] shrink-0">电梯数</span>
               <input id="field-elevators" type="number" inputmode="numeric" min="0" max="10" value="1"
-                class="w-full h-7 px-1.5 border border-zinc-400 bg-white focus:border-[#111111] focus:outline-none font-mono-din font-black text-center text-[#111111]" />
-              <span class="text-[11px] font-bold text-zinc-600 shrink-0">梯</span>
+                class="w-full h-7 px-1.5 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
+              <span class="text-xs font-medium text-[#6E6E73] shrink-0">梯</span>
             </div>
-            <div class="flex items-center gap-1.5 bg-zinc-50 border border-[#111111] px-2 h-9">
-              <span class="text-[11px] font-extrabold text-zinc-700 shrink-0">同层户数</span>
+            <div class="flex items-center gap-1.5 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2.5 h-9">
+              <span class="text-xs font-medium text-[#6E6E73] shrink-0">同层户数</span>
               <input id="field-households" type="number" inputmode="numeric" min="1" max="40" value="2"
-                class="w-full h-7 px-1.5 border border-zinc-400 bg-white focus:border-[#111111] focus:outline-none font-mono-din font-black text-center text-[#111111]" />
-              <span class="text-[11px] font-bold text-zinc-600 shrink-0">户</span>
+                class="w-full h-7 px-1.5 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
+              <span class="text-xs font-medium text-[#6E6E73] shrink-0">户</span>
             </div>
           </div>
         </div>
 
         <!-- 楼层拆分（所在楼层 + 总楼层）与实时楼层评级 -->
-        <div class="pt-1.5 border-t border-zinc-200 space-y-2">
+        <div class="pt-2.5 border-t border-black/[0.07] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-[#111111]">楼层拆分评估（自动判断高/中/低/顶底）</span>
-            <span id="floor-eval-pill" class="font-mono-din text-[10px] font-black px-2 py-0.5 bg-emerald-600 text-white">
+            <span class="text-xs font-bold text-[#1D1D1F]">楼层拆分评估（自动判断高/中/低/顶底）</span>
+            <span id="floor-eval-pill" class="font-mono-din text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
               中高楼层 · 4.0分
             </span>
           </div>
           <div class="grid grid-cols-4 gap-2">
             <div class="min-w-0">
-              <label for="field-cur-floor" class="block text-[11px] font-extrabold text-zinc-700 mb-1">所在楼层 *</label>
+              <label for="field-cur-floor" class="block text-[11px] font-medium text-[#6E6E73] mb-1">所在楼层 *</label>
               <input id="field-cur-floor" type="number" inputmode="numeric" value="6" placeholder="6"
-                class="w-full h-10 px-2 border-2 border-[#111111] bg-white focus:outline-none font-mono-din font-black text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/20 bg-white focus:outline-none font-mono-din font-bold text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <label for="field-tot-floor" class="block text-[11px] font-extrabold text-zinc-700 mb-1">总楼层 *</label>
+              <label for="field-tot-floor" class="block text-[11px] font-medium text-[#6E6E73] mb-1">总楼层 *</label>
               <input id="field-tot-floor" type="number" inputmode="numeric" value="11" placeholder="11"
-                class="w-full h-10 px-2 border-2 border-[#111111] bg-white focus:outline-none font-mono-din font-black text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/20 bg-white focus:outline-none font-mono-din font-bold text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <label for="field-year" class="block text-[11px] font-extrabold text-zinc-700 mb-1">建成年代</label>
+              <label for="field-year" class="block text-[11px] font-medium text-[#6E6E73] mb-1">建成年代</label>
               <input id="field-year" type="number" inputmode="numeric" value="2006" placeholder="2006"
-                class="w-full h-10 px-2 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <label for="field-subway-min" class="block text-[11px] font-extrabold text-zinc-700 mb-1">地铁步行(分)</label>
+              <label for="field-subway-min" class="block text-[11px] font-medium text-[#6E6E73] mb-1">地铁步行(分)</label>
               <input id="field-subway-min" type="number" inputmode="numeric" value="6" placeholder="6"
-                class="w-full h-10 px-2 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din font-bold text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
             </div>
           </div>
-          <div id="floor-eval-desc" class="bg-zinc-100 border border-zinc-300 px-2.5 py-1.5 text-[11px] text-zinc-700 leading-snug">
+          <div id="floor-eval-desc" class="bg-[#F5F5F7] rounded-xl px-3 py-2 text-[11px] text-[#6E6E73] leading-relaxed">
             当前 6/11 层（高度占比 54.5%）：中高楼层，采光通风均衡，无顶层漏水与底层返潮风险。
           </div>
         </div>
 
         <!-- 面积与得房率联动 -->
-        <div class="pt-1.5 border-t border-zinc-200 space-y-2">
+        <div class="pt-2.5 border-t border-black/[0.07] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-[#111111]">面积与真实得房率测算</span>
+            <span class="text-xs font-bold text-[#1D1D1F]">面积与真实得房率测算</span>
             <button id="btn-est-inner-area" type="button"
-              class="font-mono-din text-[10px] font-bold px-2 py-0.5 border border-[#111111] bg-zinc-100 active:bg-zinc-200 text-[#111111]">
+              class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F]">
               按建筑类型估算套内面积
             </button>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div class="min-w-0">
-              <label for="field-area" class="block text-[11px] font-extrabold text-zinc-700 mb-1">建筑面积(㎡) *</label>
+              <label for="field-area" class="block text-[11px] font-medium text-[#6E6E73] mb-1">建筑面积(㎡) *</label>
               <input id="field-area" type="number" inputmode="decimal" step="0.01" value="82.0" placeholder="82.0"
-                class="w-full h-10 px-2 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din font-bold text-[#111111]" />
+                class="w-full h-10 px-2.5 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <label for="field-inner-area" class="block text-[11px] font-extrabold text-zinc-700 mb-1">套内面积(㎡)</label>
+              <label for="field-inner-area" class="block text-[11px] font-medium text-[#6E6E73] mb-1">套内面积(㎡)</label>
               <input id="field-inner-area" type="number" inputmode="decimal" step="0.01" value="64.0" placeholder="64.0"
-                class="w-full h-10 px-2 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din font-bold text-[#111111]" />
+                class="w-full h-10 px-2.5 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-zinc-700 mb-1">真实得房率</div>
-              <div class="w-full h-10 px-2 border border-[#111111] bg-[#111111] text-amber-400 font-mono-din text-sm font-black flex items-center justify-center">
+              <div class="text-[11px] font-medium text-[#6E6E73] mb-1">真实得房率</div>
+              <div class="w-full h-10 px-2 rounded-[10px] bg-[#1D1D1F] text-[#FF5A00] font-mono-din text-sm font-extrabold flex items-center justify-center">
                 <span id="calc-efficiency">78.0%</span>
               </div>
             </div>
@@ -322,116 +397,116 @@
         </div>
 
         <!-- 价格与同小区可比成交单价锚点（上限 420 万） -->
-        <div class="pt-1.5 border-t border-zinc-200 space-y-2">
+        <div class="pt-2.5 border-t border-black/[0.07] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-[#111111]">价格测算（预算上限 420 万）</span>
+            <span class="text-xs font-bold text-[#1D1D1F]">价格测算（预算上限 420 万）</span>
             <span id="price-budget-status" class="font-mono-din text-[10px] font-bold text-emerald-700">≤420万 预算安全区</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div class="min-w-0">
-              <label for="field-list-price" class="block text-[11px] font-extrabold text-zinc-700 mb-1">挂牌总价(万)</label>
+              <label for="field-list-price" class="block text-[11px] font-medium text-[#6E6E73] mb-1">挂牌总价(万)</label>
               <input id="field-list-price" type="number" inputmode="decimal" step="0.5" value="405" placeholder="405"
-                class="w-full h-10 px-2 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din font-bold text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <label for="field-target-price" class="block text-[11px] font-extrabold text-zinc-700 mb-1">预期成交(万) *</label>
+              <label for="field-target-price" class="block text-[11px] font-medium text-[#6E6E73] mb-1">预期成交(万) *</label>
               <input id="field-target-price" type="number" inputmode="decimal" step="0.5" value="385" placeholder="385"
-                class="w-full h-10 px-2 border-2 border-[#111111] bg-white focus:outline-none font-mono-din font-black text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/20 bg-white focus:outline-none font-mono-din font-bold text-[#1D1D1F]" />
             </div>
             <div class="min-w-0">
-              <label for="field-comp-unit-price" class="block text-[11px] font-extrabold text-zinc-700 mb-1">同小区成交(万/㎡)</label>
+              <label for="field-comp-unit-price" class="block text-[11px] font-medium text-[#6E6E73] mb-1">同小区成交(万/㎡)</label>
               <input id="field-comp-unit-price" type="number" inputmode="decimal" step="0.01" value="4.85" placeholder="如4.85"
-                class="w-full h-10 px-2 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din font-bold text-[#111111]" />
+                class="w-full h-10 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 border border-[#111111] p-2 font-mono-din text-[11px]">
+          <div class="grid grid-cols-3 gap-2 bg-[#F5F5F7] rounded-xl p-2.5 font-mono-din text-[11px]">
             <div>
-              <div class="text-[9px] text-zinc-500">预期单价</div>
-              <div class="font-black text-[#111111]"><span id="calc-unit-price">4.70</span>万/㎡</div>
+              <div class="text-[10px] text-[#6E6E73]">预期单价</div>
+              <div class="font-bold text-[#1D1D1F] mt-0.5"><span id="calc-unit-price">4.70</span>万/㎡</div>
             </div>
-            <div class="border-l border-zinc-300 pl-2">
-              <div class="text-[9px] text-zinc-500">可比总价基准</div>
-              <div class="font-black text-[#111111]"><span id="calc-comp-total">397.7</span>万</div>
+            <div class="border-l border-black/10 pl-2.5">
+              <div class="text-[10px] text-[#6E6E73]">可比总价基准</div>
+              <div class="font-bold text-[#1D1D1F] mt-0.5"><span id="calc-comp-total">397.7</span>万</div>
             </div>
-            <div class="border-l border-zinc-300 pl-2">
-              <div class="text-[9px] text-zinc-500">溢价/折价率</div>
-              <div id="calc-price-diff-pct" class="font-black text-emerald-700">-3.2% (低于成交)</div>
+            <div class="border-l border-black/10 pl-2.5">
+              <div class="text-[10px] text-[#6E6E73]">溢价/折价率</div>
+              <div id="calc-price-diff-pct" class="font-bold text-emerald-700 mt-0.5">-3.2% (低于成交)</div>
             </div>
           </div>
         </div>
 
         <!-- 房屋性质与北京二手房税费/土地出让金自动算器 -->
-        <div class="pt-2 border-t-2 border-[#111111] space-y-2.5">
+        <div class="pt-3 border-t border-black/[0.08] space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-[#111111]">房屋性质与北京税费/土地出让金精算</span>
-            <span class="font-mono-din text-[10px] font-bold px-1.5 py-0.5 bg-zinc-200 text-zinc-800">首套·120万公积金</span>
+            <span class="text-xs font-bold text-[#1D1D1F]">房屋性质与北京税费/土地出让金精算</span>
+            <span class="font-mono-din text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F2F2F7] text-[#6E6E73]">首套·120万公积金</span>
           </div>
 
           <div>
-            <div class="text-[11px] font-extrabold text-zinc-700 mb-1">房屋性质</div>
+            <div class="text-[11px] font-medium text-[#6E6E73] mb-1">房屋性质</div>
             <div id="chips-house-nature" class="grid grid-cols-2 gap-1.5"></div>
           </div>
 
-          <div id="box-orig-price" class="hidden p-2 bg-amber-50 border border-amber-600 space-y-1">
-            <label for="field-orig-price" class="block text-[11px] font-extrabold text-amber-950">
+          <div id="box-orig-price" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-400 space-y-1">
+            <label for="field-orig-price" class="block text-[11px] font-bold text-amber-950">
               一类经适房原购房价 (万元，按差额70%估算综合地价款)：
             </label>
             <input id="field-orig-price" type="number" inputmode="decimal" step="1" value="40" placeholder="默认按40万估算"
-              class="w-full h-9 px-2.5 border border-[#111111] bg-white font-mono-din font-bold text-[#111111]" />
+              class="w-full h-9 px-2.5 border border-black/15 bg-white font-mono-din font-semibold text-[#1D1D1F]" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-zinc-700 mb-1">持有年限</div>
+              <div class="text-[11px] font-medium text-[#6E6E73] mb-1">持有年限</div>
               <div id="chips-deed-years" class="grid grid-cols-3 gap-1"></div>
             </div>
             <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-zinc-700 mb-1">计税网签价口径</div>
+              <div class="text-[11px] font-medium text-[#6E6E73] mb-1">计税网签价口径</div>
               <div id="chips-tax-base" class="grid grid-cols-2 gap-1"></div>
             </div>
           </div>
 
-          <div class="bg-[#111111] text-white p-3 space-y-2 border border-[#111111]">
-            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-din border-b border-zinc-700 pb-2">
+          <div class="bg-[#1D1D1F] text-white p-3.5 rounded-2xl space-y-2.5">
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-din border-b border-white/10 pb-2.5">
               <div class="flex justify-between pr-2">
                 <span class="text-zinc-400">首套契税:</span>
-                <span id="tax-deed-val" class="font-bold text-white">3.47万</span>
+                <span id="tax-deed-val" class="font-semibold text-white">3.47万</span>
               </div>
-              <div class="flex justify-between border-l border-zinc-700 pl-2">
+              <div class="flex justify-between border-l border-white/10 pl-2">
                 <span class="text-zinc-400">增值税(5.3%):</span>
-                <span id="tax-vat-val" class="font-bold text-emerald-400">0.00万</span>
+                <span id="tax-vat-val" class="font-semibold text-emerald-400">0.00万</span>
               </div>
               <div class="flex justify-between pr-2">
                 <span class="text-zinc-400">个人所得税:</span>
-                <span id="tax-pit-val" class="font-bold text-emerald-400">0.00万</span>
+                <span id="tax-pit-val" class="font-semibold text-emerald-400">0.00万</span>
               </div>
-              <div class="flex justify-between border-l border-zinc-700 pl-2">
+              <div class="flex justify-between border-l border-white/10 pl-2">
                 <span class="text-zinc-400">土地出让金:</span>
-                <span id="tax-land-val" class="font-bold text-amber-400">0.00万</span>
+                <span id="tax-land-val" class="font-semibold text-amber-300">0.00万</span>
               </div>
               <div class="flex justify-between pr-2">
                 <span class="text-zinc-400">中介费(1.5%):</span>
-                <span id="tax-agency-val" class="font-bold text-white">5.78万</span>
+                <span id="tax-agency-val" class="font-semibold text-white">5.78万</span>
               </div>
-              <div class="flex justify-between border-l border-zinc-700 pl-2">
+              <div class="flex justify-between border-l border-white/10 pl-2">
                 <span class="text-zinc-400">额外总税费:</span>
-                <span id="tax-extra-total" class="font-black text-[#E64A19]">9.25万</span>
+                <span id="tax-extra-total" class="font-bold text-[#FF5A00]">9.25万</span>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-0.5">
               <div>
-                <div class="font-mono-din text-[10px] text-zinc-400">实际落地总成本 (含税费)</div>
-                <div class="font-mono-din text-base font-black text-white mt-0.5"><span id="calc-all-in-total">394.25</span><span class="text-xs font-normal text-zinc-300"> 万</span></div>
+                <div class="text-[10px] text-zinc-400">实际落地总成本 (含税费)</div>
+                <div class="font-mono-din text-base font-extrabold text-white mt-0.5"><span id="calc-all-in-total">394.25</span><span class="text-xs font-normal text-zinc-300"> 万</span></div>
               </div>
-              <div class="border-l border-zinc-700 pl-2.5">
-                <div class="font-mono-din text-[10px] text-zinc-400">需现金首付 (扣120万贷)</div>
-                <div class="font-mono-din text-base font-black text-emerald-400 mt-0.5"><span id="calc-cash-needed">274.25</span><span class="text-xs font-normal text-zinc-300"> 万</span></div>
+              <div class="border-l border-white/10 pl-2.5">
+                <div class="text-[10px] text-zinc-400">需现金首付 (扣120万贷)</div>
+                <div class="font-mono-din text-base font-extrabold text-emerald-400 mt-0.5"><span id="calc-cash-needed">274.25</span><span class="text-xs font-normal text-zinc-300"> 万</span></div>
               </div>
             </div>
 
-            <div id="tax-policy-note" class="text-[11px] text-zinc-300 bg-zinc-900 px-2 py-1.5 border border-zinc-700 leading-snug">
+            <div id="tax-policy-note" class="text-[11px] text-zinc-300 bg-white/[0.06] px-2.5 py-1.5 rounded-lg leading-relaxed">
               普通商品房（满五唯一）：无土地出让金，免征增值税与个税。
             </div>
           </div>
@@ -439,134 +514,134 @@
       </div>
 
       <!-- 第二部分：注意标签 -->
-      <div class="din-card p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between border-b border-[#111111] pb-2">
+      <div class="din-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2">
-            <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[11px] font-bold">PART.02</span>
-            <h2 class="text-sm font-black text-[#111111]">注意标签（现场痛点与风险备忘）</h2>
+            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.02</span>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F]">注意标签（现场痛点与风险备忘）</h2>
           </div>
-          <span id="tag-count-label" class="font-mono-din text-[10px] font-bold text-zinc-500">已选 0 项</span>
+          <span id="tag-count-label" class="font-mono-din text-[11px] font-semibold text-[#6E6E73]">已选 0 项</span>
         </div>
 
         <div id="notice-tags-grid" class="flex flex-wrap gap-1.5"></div>
 
-        <div class="flex items-center gap-1.5 pt-1">
+        <div class="flex items-center gap-2 pt-1">
           <input id="field-custom-tag" type="text" maxlength="14" placeholder="补充自定义短标签（如：紧邻东四环）"
-            class="flex-1 h-9 px-2.5 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="flex-1 h-9 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <button id="btn-add-custom-tag" type="button"
-            class="h-9 px-3 border border-[#111111] bg-[#111111] active:bg-zinc-800 text-white text-xs font-extrabold whitespace-nowrap">
+            class="h-9 px-3.5 bg-[#1D1D1F] active:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap">
             + 添加标签
           </button>
         </div>
       </div>
 
       <!-- 第三部分：七大维度量化评估（支持【极速现场模式】与【精细细分模式】双向同步） -->
-      <div class="din-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between gap-2 border-b border-[#111111] pb-2">
+      <div class="din-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="font-mono-din px-1.5 py-0.5 bg-[#E64A19] text-white text-[11px] font-bold shrink-0">PART.03</span>
-            <h2 class="text-sm font-black text-[#111111] truncate">七大维度量化评估 (A–G)</h2>
+            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00] text-white text-[11px] font-bold shrink-0">PART.03</span>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F] truncate">七大维度量化评估 (A–G)</h2>
           </div>
           <button id="btn-goto-weights" type="button"
-            class="font-mono-din text-[10px] font-bold px-2 py-1 border border-[#111111] bg-zinc-100 active:bg-zinc-200 text-[#111111] shrink-0">
+            class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] shrink-0">
             调整权重 →
           </button>
         </div>
 
         <!-- 双模式切换栏：极速现场模式 vs 精细细分模式 -->
-        <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 border border-[#111111]">
+        <div class="grid grid-cols-2 gap-1 bg-[#E9E9EE] p-1 rounded-xl">
           <button id="mode-btn-quick" type="button"
-            class="h-9 px-2 border border-[#111111] bg-[#111111] text-white text-xs font-black flex items-center justify-center gap-1">
+            class="h-8 px-2 rounded-[9px] bg-white text-[#1D1D1F] shadow-sm text-xs font-bold flex items-center justify-center gap-1">
             <span>⚡ 极速现场模式 (7大项)</span>
           </button>
           <button id="mode-btn-detail" type="button"
-            class="h-9 px-2 border border-transparent bg-transparent text-[#111111] text-xs font-extrabold flex items-center justify-center gap-1">
+            class="h-8 px-2 rounded-[9px] bg-transparent text-[#6E6E73] text-xs font-semibold flex items-center justify-center gap-1">
             <span>🔬 精细细分模式 (22子项)</span>
           </button>
         </div>
 
         <!-- 一键同步基础信息自动算分 -->
         <button id="btn-auto-calc-all" type="button"
-          class="w-full h-10 px-3 border-2 border-[#111111] bg-[#E64A19] active:bg-orange-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#111111]">
-          <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+          class="w-full h-10 px-3 rounded-xl bg-[#FF5A00] active:opacity-90 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+          <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
           <span>⚡ 一键同步基础信息自动算分 (A1-A3/B4楼层/B6梯户比/D1)</span>
         </button>
 
-        <div id="mode-hint-banner" class="bg-zinc-100 border border-zinc-300 px-2.5 py-1.5 text-[11px] text-zinc-700 leading-snug">
+        <div id="mode-hint-banner" class="bg-[#F5F5F7] rounded-xl px-3 py-2 text-[11px] text-[#6E6E73] leading-relaxed">
           <strong>当前为【极速现场模式】</strong>：带看现场可直接拖动或点选 7 大维度总评；回家切至【精细细分模式】逐项微调后，系统会自动加权汇总同步回大项。
         </div>
 
         <!-- 评分主体容器 -->
-        <div id="seven-dimensions-container" class="space-y-3"></div>
+        <div id="seven-dimensions-container" class="space-y-2.5"></div>
       </div>
 
       <!-- 第四部分：主观记录与全自动决策结论 -->
-      <div class="din-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between border-b border-[#111111] pb-2">
+      <div class="din-card p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2">
-            <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[11px] font-bold">PART.04</span>
-            <h2 class="text-sm font-black text-[#111111]">主观记录与自动决策结论</h2>
+            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.04</span>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F]">主观记录与自动决策结论</h2>
           </div>
-          <span id="tbd-count-pill" class="hidden font-mono-din px-1.5 py-0.5 bg-amber-100 border border-amber-600 text-amber-950 text-[10px] font-bold">
+          <span id="tbd-count-pill" class="hidden font-mono-din px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[10px] font-bold">
             含 0 项待核实
           </span>
         </div>
 
         <!-- 最满意的3点 -->
         <div class="space-y-1.5">
-          <div class="text-xs font-black text-emerald-800">最满意的 3 点：</div>
+          <div class="text-xs font-bold text-emerald-700">最满意的 3 点：</div>
           <input id="field-pro-1" type="text" placeholder="1. 如：板楼自住率高，楼道干净且一进门气场舒服"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <input id="field-pro-2" type="text" placeholder="2. 如：南北通透两居，偏高楼层采光无遮挡"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <input id="field-pro-3" type="text" placeholder="3. 如：步行至地铁6分钟，满五唯一无额外税费"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
         </div>
 
         <!-- 最不满意的3点 -->
         <div class="space-y-1.5 pt-1">
-          <div class="text-xs font-black text-red-800">最不满意的 3 点：</div>
+          <div class="text-xs font-bold text-red-600">最不满意的 3 点：</div>
           <input id="field-con-1" type="text" placeholder="1. 如：地面车位紧张，需排队等地下车位"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <input id="field-con-2" type="text" placeholder="2. 如：次卧进深略窄，衣柜需做定制"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <input id="field-con-3" type="text" placeholder="3. 如：总价略高于理想365万区间"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
         </div>
 
         <!-- 需中介核实问题 -->
         <div class="space-y-1.5 pt-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-amber-900">需中介核实问题：</span>
+            <span class="text-xs font-bold text-amber-800">需中介核实问题：</span>
             <button id="btn-sync-tbd-notes" type="button"
-              class="font-mono-din text-[10px] font-bold px-2 py-0.5 border border-[#111111] bg-amber-50 active:bg-amber-100 text-[#111111]">
+              class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F]">
               追加待核实(TBD)子项
             </button>
           </div>
           <input id="field-verify-1" type="text" placeholder="1. 如：核实同户型近3个月真实网签成交底价"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <input id="field-verify-2" type="text" placeholder="2. 如：核实房屋有无抵押、户口迁出及交房周期"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
           <input id="field-verify-3" type="text" placeholder="3. 如：确认物业费/供暖费结清及楼上防水"
-            class="w-full h-9 px-2.5 border border-zinc-400 focus:border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none text-xs" />
+            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
         </div>
 
         <!-- 自动生成的最终决策结论卡片（展示双核总分与纯居住素质分） -->
-        <div class="bg-[#111111] text-white p-3 border border-[#111111] space-y-2">
+        <div class="bg-[#1D1D1F] text-white p-3.5 rounded-2xl space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="font-mono-din text-[10px] text-zinc-400 uppercase">AUTO VERDICT // 双核评分与自动结论</span>
-            <div class="font-mono-din text-xs font-black flex items-center gap-2">
-              <span class="text-[#E64A19]">综合 <span id="auto-verdict-score-badge">81.5</span>分</span>
+            <div class="font-mono-din text-xs font-bold flex items-center gap-2">
+              <span class="text-[#FF5A00]">综合 <span id="auto-verdict-score-badge">81.5</span>分</span>
               <span class="text-zinc-600">|</span>
               <span class="text-emerald-400">纯居住 <span id="auto-verdict-living-badge">82.0</span>分</span>
             </div>
           </div>
-          <div id="auto-verdict-main" class="text-base font-black text-white">
+          <div id="auto-verdict-main" class="text-[15px] font-bold text-white">
             【优秀备选 // 值得带家人复看】
           </div>
-          <div class="text-[10px] font-mono-din text-zinc-400 leading-relaxed border-t border-zinc-800 pt-1.5">
+          <div class="text-[10px] text-zinc-400 leading-relaxed border-t border-white/10 pt-2">
             纯居住素质分 = 抛开价格(A)与流动性(F)，按 B户型楼层+C小区物业+D交通+E质量+G气场 归一化折算为 100 分制
           </div>
         </div>
@@ -577,76 +652,64 @@
          VIEW 02: 房源对比库 (Saved Properties & Ranking)
          ======================================================================= -->
     <section id="view-archive" class="hidden space-y-3.5">
-      <div class="din-card p-3 space-y-2.5">
+      <div class="din-card p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <div class="font-mono-din text-xs font-black text-[#111111]">
-              ARCHIVE // 朝青两居房源对比库
+            <div class="text-xs font-bold text-[#1D1D1F]">
+              朝青两居房源对比库
             </div>
-            <div class="font-mono-din text-[10px] text-zinc-500 mt-0.5">
+            <div class="text-[11px] text-[#6E6E73] mt-0.5">
               双核排名：综合总分(含价格) + 纯居住素质分(抛开价格)
             </div>
           </div>
           <button id="btn-pk-modal" type="button" disabled
-            class="h-8 px-2.5 border border-[#111111] bg-[#E64A19] text-white font-mono-din text-xs font-bold disabled:opacity-35 whitespace-nowrap">
+            class="h-8 px-3 bg-[#FF5A00] text-white font-mono-din text-xs font-bold disabled:opacity-35 whitespace-nowrap">
             横向对比矩阵 (<span id="pk-count-num">0</span>/3)
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-200">
+        <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-black/[0.07]">
           <button id="btn-copy-all-summary" type="button"
-            class="h-9 px-2 border border-[#111111] bg-[#111111] active:bg-zinc-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
-              <rect x="9" y="9" width="13" height="13"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
+            class="h-9 px-2.5 bg-[#1D1D1F] active:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
             <span>复制全部房源档案</span>
           </button>
 
           <button id="btn-export-csv" type="button"
-            class="h-9 px-2 border border-[#111111] bg-white active:bg-zinc-100 text-[#111111] text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
+            class="h-9 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
             <span>导出 CSV 表格</span>
           </button>
 
           <button id="btn-import-csv" type="button"
-            class="h-9 px-2 border border-[#111111] bg-amber-500 active:bg-amber-600 text-white text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
+            class="h-9 px-2.5 bg-amber-500 active:opacity-90 text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap">
             <span>导入 CSV 房源</span>
           </button>
 
           <button id="btn-download-csv-tpl" type="button"
-            class="h-9 px-2 border border-[#111111] bg-zinc-100 active:bg-zinc-200 text-[#111111] text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline>
-            </svg>
+            class="h-9 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
             <span>下载标准 CSV 模板</span>
           </button>
           <input id="input-csv-file" type="file" accept=".csv,text/csv" class="hidden" />
         </div>
 
         <!-- GitHub Gist 双向云同步控制栏 -->
-        <div class="pt-2 border-t border-zinc-200 space-y-2">
+        <div class="pt-2.5 border-t border-black/[0.07] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span id="sync-status-dot" class="w-2 h-2 bg-zinc-400 inline-block shrink-0"></span>
-              <span id="sync-status-text" class="font-mono-din text-[11px] font-bold text-zinc-700 truncate">云同步：未配置（仅本地存储）</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-zinc-400 inline-block shrink-0"></span>
+              <span id="sync-status-text" class="text-[11px] font-medium text-[#6E6E73] truncate">云同步：未配置（仅本地存储）</span>
             </div>
             <button id="btn-open-sync-modal" type="button"
-              class="h-7 px-2 border border-[#111111] bg-zinc-100 active:bg-zinc-200 font-mono-din text-[10px] font-black text-[#111111] shrink-0">
+              class="h-7 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[11px] font-semibold text-[#1D1D1F] shrink-0">
               ⚙ 同步配置
             </button>
           </div>
           <div id="sync-quick-actions" class="hidden grid grid-cols-2 gap-2">
             <button id="btn-cloud-pull" type="button"
-              class="h-8 px-2 border border-[#111111] bg-white active:bg-zinc-100 font-mono-din text-[11px] font-black text-[#111111]">
+              class="h-8 px-2 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[11px] font-bold text-[#1D1D1F]">
               ⬇ 立即从云端拉取
             </button>
             <button id="btn-cloud-push" type="button"
-              class="h-8 px-2 border border-[#111111] bg-emerald-700 active:bg-emerald-800 font-mono-din text-[11px] font-black text-white">
+              class="h-8 px-2 bg-emerald-600 active:opacity-90 text-[11px] font-bold text-white">
               ⬆ 立即推送到云端
             </button>
           </div>
@@ -660,25 +723,25 @@
          VIEW 03: 权重配置 (Custom Weights & Reset Default)
          ======================================================================= -->
     <section id="view-weights" class="hidden space-y-3.5">
-      <div class="din-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between gap-2 border-b border-[#111111] pb-2">
+      <div class="din-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-black/[0.08] pb-2.5">
           <div>
-            <div class="font-mono-din text-[10px] font-bold text-zinc-500">WEIGHT MATRIX // 动态权重分配</div>
-            <h2 class="text-sm font-black text-[#111111]">七大维度权重调节（自动归一化为 100%）</h2>
+            <div class="font-mono-din text-[10px] font-semibold text-[#FF5A00] uppercase">WEIGHT MATRIX</div>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F]">七大维度权重调节（自动归一化为 100%）</h2>
           </div>
           <button id="btn-reset-weights" type="button"
-            class="h-8 px-2.5 border border-[#111111] bg-zinc-100 active:bg-zinc-200 text-[#111111] text-xs font-extrabold whitespace-nowrap">
+            class="h-8 px-3 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold whitespace-nowrap">
             恢复默认权重
           </button>
         </div>
 
-        <div class="bg-zinc-100 border border-zinc-300 p-2.5 text-[11px] text-zinc-700 leading-relaxed">
+        <div class="bg-[#F5F5F7] rounded-xl p-3 text-[11px] text-[#6E6E73] leading-relaxed">
           拖动滑块可自由调整任意维度的比重（默认：A总价24%、B户型楼层23%、C小区物业22%、D交通13%、E质量9%、F流动性6%、G直觉气场3%），系统自动按 100% 归一化折算并同步刷新所有房源排名与纯居住素质分。
         </div>
 
-        <div id="weights-sliders-list" class="space-y-3"></div>
+        <div id="weights-sliders-list" class="space-y-2.5"></div>
 
-        <div class="bg-[#111111] text-white p-2.5 flex items-center justify-between font-mono-din text-xs">
+        <div class="bg-[#1D1D1F] text-white p-3 rounded-xl flex items-center justify-between font-mono-din text-xs">
           <span>原始设定合计：<strong id="raw-weight-sum">100</strong></span>
           <span class="text-emerald-400 font-bold">实际生效折算：100.0%</span>
         </div>
@@ -688,29 +751,26 @@
   </main>
 
   <!-- ==================== 底部吸底操作栏 ==================== -->
-  <div id="sticky-footer-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t-2 border-[#111111] px-3 pt-2 safe-bottom-bar">
-    <div class="app-container flex items-center justify-between gap-2">
+  <div id="sticky-footer-bar" class="fixed bottom-0 left-0 right-0 z-40 apple-footer px-3.5 pt-2.5 safe-bottom-bar">
+    <div class="app-container flex items-center justify-between gap-2.5">
       <div class="min-w-0">
-        <div class="font-mono-din text-[10px] font-bold text-zinc-500">
-          落地总成本 <span id="footer-all-in-cost" class="text-[#111111]">394.3万</span> · 需首付 <span id="footer-cash-dp" class="text-[#111111]">274.3万</span>
+        <div class="font-mono-din text-[10px] font-medium text-[#6E6E73]">
+          落地总成本 <span id="footer-all-in-cost" class="text-[#1D1D1F] font-bold">394.3万</span> · 需首付 <span id="footer-cash-dp" class="text-[#1D1D1F] font-bold">274.3万</span>
         </div>
         <div class="flex items-center gap-1.5 mt-0.5">
-          <span id="footer-grade-badge" class="px-1.5 py-0.5 text-[11px] font-black bg-emerald-600 text-white truncate">
+          <span id="footer-grade-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white truncate">
             【优秀备选 // 值得带家人复看】
           </span>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button id="btn-reset-form" type="button"
-          class="h-11 px-2.5 border border-[#111111] bg-zinc-100 active:bg-zinc-200 text-[#111111] text-xs font-extrabold whitespace-nowrap">
+          class="h-10 px-3 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold whitespace-nowrap">
           新建清空
         </button>
         <button id="btn-save-record" type="button"
-          class="h-11 px-3.5 border border-[#111111] bg-[#E64A19] active:bg-orange-700 text-white text-xs font-black flex items-center gap-1 whitespace-nowrap">
-          <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
+          class="h-10 px-4 bg-[#FF5A00] active:opacity-90 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap shadow-sm">
           <span id="btn-save-text">保存归档</span>
         </button>
       </div>
@@ -718,78 +778,74 @@
   </div>
 
   <!-- ==================== 横向对比表弹窗 ==================== -->
-  <div id="modal-pk" class="fixed inset-0 z-50 hidden bg-black/75 flex items-end justify-center">
-    <div class="app-container bg-white border-t-2 border-x-2 border-[#111111] max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-3.5 py-2.5 bg-[#111111] text-white flex items-center justify-between shrink-0">
+  <div id="modal-pk" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs flex items-end justify-center">
+    <div class="app-container bg-white rounded-t-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#1D1D1F] text-white flex items-center justify-between shrink-0">
         <div>
-          <div class="font-mono-din text-[10px] text-zinc-400">MATRIX COMPARISON // 并排量化对比</div>
-          <h3 class="text-sm font-black">多套朝青两居室硬指标横向对比</h3>
+          <div class="font-mono-din text-[10px] text-zinc-400">MATRIX COMPARISON</div>
+          <h3 class="text-sm font-bold">多套朝青两居室硬指标横向对比</h3>
         </div>
-        <button id="btn-close-pk" type="button" class="w-8 h-8 border border-zinc-600 text-white flex items-center justify-center active:bg-zinc-800">
-          <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
-            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <button id="btn-close-pk" type="button" class="px-2.5 h-8 rounded-lg bg-white/10 text-white text-xs font-semibold">关闭</button>
       </div>
-      <div id="pk-matrix-body" class="p-3 overflow-auto flex-1"></div>
+      <div id="pk-matrix-body" class="p-3.5 overflow-auto flex-1"></div>
     </div>
   </div>
 
   <!-- ==================== 微信剪贴板受限兜底文本弹窗 ==================== -->
-  <div id="modal-copy-box" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border-2 border-[#111111] p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between border-b border-[#111111] pb-2">
-        <h3 class="text-xs font-black text-[#111111]">标准评估档案文本（可全选复制）</h3>
-        <button id="btn-close-copy-box" type="button" class="font-mono-din text-xs font-bold px-2 py-0.5 border border-[#111111]">关闭</button>
+  <div id="modal-copy-box" class="fixed inset-0 z-50 hidden bg-black/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-black/[0.08] pb-2">
+        <h3 class="text-xs font-bold text-[#1D1D1F]">标准评估档案文本（可全选复制）</h3>
+        <button id="btn-close-copy-box" type="button" class="text-xs font-semibold px-2.5 py-1 bg-[#F2F2F7]">关闭</button>
       </div>
       <textarea id="textarea-copy-content" rows="11" readonly
-        class="w-full p-2 font-mono-din text-[11px] bg-zinc-50 border border-[#111111] text-[#111111]"></textarea>
+        class="w-full p-2.5 font-mono-din text-[11px] bg-[#F5F5F7] border border-black/15 text-[#1D1D1F]"></textarea>
       <button id="btn-copy-modal-exec" type="button"
-        class="w-full h-10 bg-[#111111] text-white text-xs font-black">全选并复制到剪贴板</button>
+        class="w-full h-10 bg-[#1D1D1F] text-white text-xs font-bold">全选并复制到剪贴板</button>
     </div>
   </div>
 
-  <!-- ==================== 自定义工业确认对话框 ==================== -->
-  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-white border-2 border-[#111111] p-4 space-y-3">
-      <div class="font-mono-din text-[10px] font-bold text-[#E64A19] uppercase">CONFIRM ACTION</div>
-      <h3 id="confirm-dialog-title" class="text-sm font-black text-[#111111]">确认操作</h3>
-      <p id="confirm-dialog-msg" class="text-xs text-zinc-700 leading-relaxed"></p>
+  <!-- ==================== 自定义确认对话框 ==================== -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-black/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="font-mono-din text-[10px] font-bold text-[#FF5A00] uppercase">CONFIRM ACTION</div>
+      <h3 id="confirm-dialog-title" class="text-sm font-bold text-[#1D1D1F]">确认操作</h3>
+      <p id="confirm-dialog-msg" class="text-xs text-[#6E6E73] leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button id="btn-dialog-cancel" type="button" class="h-9 border border-[#111111] bg-zinc-100 text-xs font-extrabold">取消</button>
-        <button id="btn-dialog-ok" type="button" class="h-9 border border-[#111111] bg-red-600 text-white text-xs font-extrabold">确认执行</button>
+        <button id="btn-dialog-cancel" type="button" class="h-9 bg-[#F2F2F7] text-[#1D1D1F] text-xs font-semibold">取消</button>
+        <button id="btn-dialog-ok" type="button" class="h-9 bg-red-600 text-white text-xs font-bold">确认执行</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== GitHub Gist 双向云同步配置弹窗 ==================== -->
-  <div id="modal-sync" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border-2 border-[#111111] p-3.5 space-y-3">
-      <div class="flex items-center justify-between border-b border-[#111111] pb-2">
+  <div id="modal-sync" class="fixed inset-0 z-50 hidden bg-black/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-black/[0.08] pb-2">
         <div>
-          <div class="font-mono-din text-[9px] font-bold text-[#E64A19] uppercase">GITHUB GIST CLOUD SYNC</div>
-          <h3 class="text-sm font-black text-[#111111]">跨设备双向云同步设置</h3>
+          <div class="font-mono-din text-[9px] font-bold text-[#FF5A00] uppercase">GITHUB GIST CLOUD SYNC</div>
+          <h3 class="text-sm font-bold text-[#1D1D1F]">跨设备双向云同步设置</h3>
         </div>
-        <button id="btn-close-sync" type="button" class="font-mono-din text-xs font-bold px-2 py-0.5 border border-[#111111]">关闭</button>
+        <button id="btn-close-sync" type="button" class="text-xs font-semibold px-2.5 py-1 bg-[#F2F2F7]">关闭</button>
       </div>
 
-      <p class="text-[11px] text-zinc-700 leading-relaxed bg-zinc-100 border border-zinc-300 p-2">
+      <p class="text-[11px] text-[#6E6E73] leading-relaxed bg-[#F5F5F7] rounded-xl p-2.5">
         配置后，打开网页自动拉取云端最新数据，保存/修改/删除时自动上传。Token 仅保存在当前浏览器本地，不会上传到任何第三方。
       </p>
 
       <div class="space-y-2">
         <div>
-          <label for="field-gh-token" class="block text-xs font-extrabold text-[#111111] mb-1">1. GitHub Token (仅需勾选 gist 权限) *</label>
+          <label for="field-gh-token" class="block text-xs font-semibold text-[#1D1D1F] mb-1">1. GitHub Token (仅需勾选 gist 权限) *</label>
           <input id="field-gh-token" type="text" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-            class="w-full h-9 px-2.5 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din text-xs" />
+            class="w-full h-9 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din text-xs" />
         </div>
         <div>
-          <label for="field-gh-gist-id" class="block text-xs font-extrabold text-[#111111] mb-1">2. Gist ID (首次留空自动创建，第二台设备填入此ID)</label>
+          <label for="field-gh-gist-id" class="block text-xs font-semibold text-[#1D1D1F] mb-1">2. Gist ID (首次留空自动创建，第二台设备填入此ID)</label>
           <div class="flex gap-1.5">
             <input id="field-gh-gist-id" type="text" placeholder="留空自动生成，或粘贴已有 Gist ID"
-              class="flex-1 min-w-0 h-9 px-2.5 border border-[#111111] bg-zinc-50 focus:bg-white focus:outline-none font-mono-din text-xs" />
+              class="flex-1 min-w-0 h-9 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din text-xs" />
             <button id="btn-copy-gist-id" type="button"
-              class="h-9 px-2.5 border border-[#111111] bg-zinc-100 active:bg-zinc-200 font-mono-din text-[11px] font-bold shrink-0">
+              class="h-9 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] font-mono-din text-[11px] font-semibold shrink-0">
               复制ID
             </button>
           </div>
@@ -798,11 +854,11 @@
 
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button id="btn-disconnect-sync" type="button"
-          class="h-9 border border-red-600 bg-red-50 text-red-700 text-xs font-extrabold">
+          class="h-9 bg-red-50 text-red-700 text-xs font-semibold">
           断开云同步
         </button>
         <button id="btn-save-sync-config" type="button"
-          class="h-9 border border-[#111111] bg-[#E64A19] text-white text-xs font-black">
+          class="h-9 bg-[#FF5A00] text-white text-xs font-bold">
           保存并立即同步
         </button>
       </div>
@@ -813,7 +869,7 @@
   <div id="toast-box" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <script>
-    /**
+/**
      * =========================================================================
      * BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.6
      * 基于 V2.1 精准微调：移除 P1-P4 标签，新增「纯居住素质分（抛开价格，100分制）」双核对比
