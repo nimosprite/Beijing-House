@@ -42,7 +42,7 @@
       overflow-x: hidden;
       background-color: var(--apple-bg);
       color: var(--apple-ink);
-      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      padding-bottom: calc(156px + env(safe-area-inset-bottom));
       -webkit-font-smoothing: antialiased;
     }
 
@@ -202,35 +202,12 @@
   <!-- ==================== 顶部固定状态仪表盘与三 Tab 导航 ==================== -->
   <header class="sticky top-0 z-40 apple-header">
     <div class="app-container px-3.5 pt-2.5 pb-2.5">
-      <!-- 顶部实时核心指标条：与图标呼应的左侧亮橙色竖条 + 极简双核分值 -->
-      <div class="flex items-center justify-between gap-2.5 mb-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-1.5 h-9 rounded-full bg-[#FF5A00] shrink-0"></div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-mono-din text-[10px] font-semibold tracking-wider text-[#6E6E73] uppercase">home audit · 朝青两居 V2.8</span>
-              <span id="header-floor-badge" class="font-mono-din px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">中高层4分</span>
-            </div>
-            <div id="header-auto-verdict" class="text-[13px] font-bold text-[#1D1D1F] truncate mt-0.5">
-              【优秀备选 // 值得带家人复看】
-            </div>
-          </div>
-        </div>
-
-        <!-- 实时双核总分胶囊组：综合总分 + 纯居住素质分 -->
-        <div class="flex items-stretch shrink-0 bg-[#F2F2F7] rounded-xl p-0.5 border border-black/5">
-          <div class="bg-[#1D1D1F] text-white px-2.5 py-1 rounded-[10px] text-right">
-            <div class="text-[9px] text-zinc-300 leading-none font-medium">综合总分</div>
-            <div class="font-mono-din text-[15px] font-extrabold leading-tight text-[#FF5A00] mt-0.5">
-              <span id="header-total-score">81.5</span><span class="text-[9px] text-zinc-400 font-normal">/100</span>
-            </div>
-          </div>
-          <div class="px-2.5 py-1 text-right">
-            <div class="text-[9px] text-emerald-700 leading-none font-semibold">纯居住分</div>
-            <div class="font-mono-din text-[15px] font-extrabold leading-tight text-emerald-700 mt-0.5">
-              <span id="header-living-score">82.0</span><span class="text-[9px] text-[#6E6E73] font-normal">/100</span>
-            </div>
-          </div>
+      <!-- 顶部表头：仅英文标识 + 中文标题 -->
+      <div class="flex items-center gap-2.5 mb-2.5">
+        <div class="w-1.5 h-9 rounded-full bg-[#FF5A00] shrink-0"></div>
+        <div class="min-w-0">
+          <div class="font-mono-din text-[10px] font-semibold tracking-wider text-[#6E6E73] uppercase">HOME AUDIT</div>
+          <div class="text-[15px] font-bold text-[#1D1D1F] leading-tight">选房工具量化表</div>
         </div>
       </div>
 
@@ -268,14 +245,14 @@
         <div class="flex items-center justify-between border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2">
             <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.01</span>
-            <h2 class="text-[15px] font-bold text-[#1D1D1F]">朝青两居基础盘面与税费精算</h2>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F]">基础盘面信息</h2>
           </div>
           <span id="editing-indicator" class="hidden px-2.5 py-0.5 rounded-full bg-[#FF5A00] text-white text-[11px] font-semibold">
             编辑中
           </span>
         </div>
 
-        <!-- 小区名称 + 楼栋房号 -->
+        <!-- 小区名称 + 房源编号 + 楼栋房号 -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="min-w-0">
             <label for="field-community" class="block text-xs font-semibold text-[#1D1D1F] mb-1">小区名称 *</label>
@@ -283,31 +260,60 @@
               class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-semibold text-[#1D1D1F]" />
           </div>
           <div class="min-w-0">
-            <label for="field-unit" class="block text-xs font-semibold text-[#1D1D1F] mb-1">楼栋 / 单元房号</label>
-            <input id="field-unit" type="text" placeholder="如：北区6号楼502"
-              class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-[#1D1D1F]" />
+            <label for="field-property-code" class="block text-xs font-semibold text-[#1D1D1F] mb-1">房源编号</label>
+            <input id="field-property-code" type="text" placeholder="如：CQ-001"
+              class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
+          </div>
+        </div>
+        <div class="min-w-0">
+          <label for="field-unit" class="block text-xs font-semibold text-[#1D1D1F] mb-1">楼栋 / 单元房号</label>
+          <input id="field-unit" type="text" placeholder="如：北区6号楼502"
+            class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-[#1D1D1F]" />
+        </div>
+
+        <!-- 附近地铁站（多选）+ 最近地铁步行时间 -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-semibold text-[#6E6E73]">附近地铁站（可多选 · 朝青板块）</span>
+            <span id="subway-count-label" class="font-mono-din text-[10px] font-semibold text-[#6E6E73]">已选 0 站</span>
+          </div>
+          <div id="chips-subway-stations" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2 mt-2 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2.5 h-9">
+            <span class="text-xs font-medium text-[#6E6E73] shrink-0">最近地铁步行</span>
+            <input id="field-subway-min" type="number" inputmode="numeric" value="6" placeholder="6"
+              class="w-16 h-7 px-1.5 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
+            <span class="text-xs font-medium text-[#6E6E73] shrink-0">分钟</span>
+            <span id="subway-walk-pill" class="ml-auto font-mono-din text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">D1 · 4.0分</span>
           </div>
         </div>
 
-        <!-- 所在板块 -->
-        <div>
-          <div class="text-xs font-semibold text-[#6E6E73] mb-1.5">所在板块</div>
-          <div id="chips-zone" class="grid grid-cols-5 gap-1.5"></div>
+        <!-- 建筑类型 + 主要朝向（列项下拉选择，节省空间） -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label for="select-building-form" class="block text-xs font-semibold text-[#6E6E73] mb-1">建筑类型</label>
+            <select id="select-building-form"
+              class="w-full h-9 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white rounded-[10px] text-xs font-semibold text-[#1D1D1F] focus:outline-none">
+              <option value="带电梯板楼">带电梯板楼</option>
+              <option value="6层步梯板楼">6层步梯板楼</option>
+              <option value="塔板结合">塔板结合</option>
+              <option value="纯塔楼">纯塔楼</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="select-orientation" class="block text-xs font-semibold text-[#6E6E73] mb-1">主要朝向</label>
+            <select id="select-orientation"
+              class="w-full h-9 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white rounded-[10px] text-xs font-semibold text-[#1D1D1F] focus:outline-none">
+              <option value="南北通透">南北通透</option>
+              <option value="东南">东南</option>
+              <option value="西南">西南</option>
+              <option value="纯南">纯南</option>
+              <option value="东或西">东或西</option>
+              <option value="纯北">纯北</option>
+            </select>
+          </div>
         </div>
 
-        <!-- 建筑类型 -->
-        <div>
-          <div class="text-xs font-semibold text-[#6E6E73] mb-1.5">建筑类型（默认锁定两居室）</div>
-          <div id="chips-building-form" class="grid grid-cols-2 gap-1.5"></div>
-        </div>
-
-        <!-- 主要朝向 -->
-        <div>
-          <div class="text-xs font-semibold text-[#6E6E73] mb-1.5">主要朝向</div>
-          <div id="chips-orientation" class="grid grid-cols-6 gap-1"></div>
-        </div>
-
-        <!-- 梯户比（几梯几户）与自动评分联动至 B 维度 -->
+        <!-- 梯户比（列项下拉 + 自定义几梯几户）联动 B 维度 -->
         <div class="pt-2.5 border-t border-black/[0.07] space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-[#1D1D1F]">梯户比（几梯几户 · 联动计入 B 维度）</span>
@@ -315,18 +321,24 @@
               1梯2户 · 5.0分
             </span>
           </div>
-          <div id="chips-elevator-presets" class="grid grid-cols-5 gap-1.5"></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="flex items-center gap-1.5 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2.5 h-9">
-              <span class="text-xs font-medium text-[#6E6E73] shrink-0">电梯数</span>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="select-elevator-preset"
+              class="w-full h-9 px-1.5 border border-black/15 bg-[#F5F5F7] focus:bg-white rounded-[10px] text-[11px] font-semibold text-[#1D1D1F] focus:outline-none">
+              <option value="1-2">1梯2户</option>
+              <option value="1-3">1梯3户</option>
+              <option value="2-4">2梯4户</option>
+              <option value="2-6">2梯6户</option>
+              <option value="2-12">2梯12户+</option>
+              <option value="custom">自定义…</option>
+            </select>
+            <div class="flex items-center gap-1 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2 h-9">
               <input id="field-elevators" type="number" inputmode="numeric" min="0" max="10" value="1"
-                class="w-full h-7 px-1.5 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
+                class="w-full h-7 px-1 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
               <span class="text-xs font-medium text-[#6E6E73] shrink-0">梯</span>
             </div>
-            <div class="flex items-center gap-1.5 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2.5 h-9">
-              <span class="text-xs font-medium text-[#6E6E73] shrink-0">同层户数</span>
+            <div class="flex items-center gap-1 bg-[#F5F5F7] border border-black/12 rounded-[10px] px-2 h-9">
               <input id="field-households" type="number" inputmode="numeric" min="1" max="40" value="2"
-                class="w-full h-7 px-1.5 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
+                class="w-full h-7 px-1 rounded-md border border-black/15 bg-white focus:outline-none font-mono-din font-bold text-center text-[#1D1D1F]" />
               <span class="text-xs font-medium text-[#6E6E73] shrink-0">户</span>
             </div>
           </div>
@@ -340,7 +352,7 @@
               中高楼层 · 4.0分
             </span>
           </div>
-          <div class="grid grid-cols-4 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <div class="min-w-0">
               <label for="field-cur-floor" class="block text-[11px] font-medium text-[#6E6E73] mb-1">所在楼层 *</label>
               <input id="field-cur-floor" type="number" inputmode="numeric" value="6" placeholder="6"
@@ -355,11 +367,6 @@
               <label for="field-year" class="block text-[11px] font-medium text-[#6E6E73] mb-1">建成年代</label>
               <input id="field-year" type="number" inputmode="numeric" value="2006" placeholder="2006"
                 class="w-full h-10 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din text-[#1D1D1F]" />
-            </div>
-            <div class="min-w-0">
-              <label for="field-subway-min" class="block text-[11px] font-medium text-[#6E6E73] mb-1">地铁步行(分)</label>
-              <input id="field-subway-min" type="number" inputmode="numeric" value="6" placeholder="6"
-                class="w-full h-10 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
             </div>
           </div>
           <div id="floor-eval-desc" class="bg-[#F5F5F7] rounded-xl px-3 py-2 text-[11px] text-[#6E6E73] leading-relaxed">
@@ -540,38 +547,28 @@
         </div>
       </div>
 
-      <!-- 第二部分：注意标签 -->
-      <div class="din-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between border-b border-black/[0.08] pb-2.5">
-          <div class="flex items-center gap-2">
-            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.02</span>
-            <h2 class="text-[15px] font-bold text-[#1D1D1F]">注意标签（现场痛点与风险备忘）</h2>
-          </div>
-          <span id="tag-count-label" class="font-mono-din text-[11px] font-semibold text-[#6E6E73]">已选 0 项</span>
-        </div>
-
-        <div id="notice-tags-grid" class="flex flex-wrap gap-1.5"></div>
-
-        <div class="flex items-center gap-2 pt-1">
-          <input id="field-custom-tag" type="text" maxlength="14" placeholder="补充自定义短标签（如：紧邻东四环）"
-            class="flex-1 h-9 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <button id="btn-add-custom-tag" type="button"
-            class="h-9 px-3.5 bg-[#1D1D1F] active:bg-zinc-800 text-white text-xs font-semibold whitespace-nowrap">
-            + 添加标签
-          </button>
-        </div>
-      </div>
-
-      <!-- 第三部分：七大维度量化评估（支持【极速现场模式】与【精细细分模式】双向同步） -->
+      <!-- 第二部分：七大维度量化评估（支持【极速现场模式】与【精细细分模式】双向同步） -->
       <div class="din-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00] text-white text-[11px] font-bold shrink-0">PART.03</span>
+            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00] text-white text-[11px] font-bold shrink-0">PART.02</span>
             <h2 class="text-[15px] font-bold text-[#1D1D1F] truncate">七大维度量化评估 (A–G)</h2>
           </div>
           <button id="btn-goto-weights" type="button"
             class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] shrink-0">
             调整权重 →
+          </button>
+        </div>
+
+        <!-- 未实地打分标记开关：区分已看房打分 vs 仅占位房源 -->
+        <div class="flex items-center justify-between gap-2.5 bg-[#F5F5F7] rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#1D1D1F]">标记为「未实地打分」</div>
+            <div class="text-[10px] text-[#6E6E73] leading-snug">仅占位 / 还没看过的房源开启，对比库会显示灰色「未打分」徽章</div>
+          </div>
+          <button id="btn-unscored-toggle" type="button" role="switch" aria-checked="false"
+            class="relative w-12 h-7 rounded-full bg-zinc-300 transition-colors shrink-0">
+            <span id="unscored-toggle-knob" class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-all"></span>
           </button>
         </div>
 
@@ -604,71 +601,79 @@
         <div id="seven-dimensions-container" class="space-y-2.5"></div>
       </div>
 
-      <!-- 第四部分：主观记录与全自动决策结论 -->
+      <!-- 第三部分：主观标签与全自动决策结论 -->
       <div class="din-card p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-black/[0.08] pb-2.5">
           <div class="flex items-center gap-2">
-            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.04</span>
-            <h2 class="text-[15px] font-bold text-[#1D1D1F]">主观记录与自动决策结论</h2>
+            <span class="font-mono-din px-2 py-0.5 rounded-md bg-[#FF5A00]/12 text-[#FF5A00] text-[11px] font-bold">PART.03</span>
+            <h2 class="text-[15px] font-bold text-[#1D1D1F]">主观标签与自动决策结论</h2>
           </div>
           <span id="tbd-count-pill" class="hidden font-mono-din px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[10px] font-bold">
             含 0 项待核实
           </span>
         </div>
 
-        <!-- 最满意的3点 -->
+        <!-- 满意标签（多选 + 自定义） -->
         <div class="space-y-1.5">
-          <div class="text-xs font-bold text-emerald-700">最满意的 3 点：</div>
-          <input id="field-pro-1" type="text" placeholder="1. 如：板楼自住率高，楼道干净且一进门气场舒服"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <input id="field-pro-2" type="text" placeholder="2. 如：南北通透两居，偏高楼层采光无遮挡"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <input id="field-pro-3" type="text" placeholder="3. 如：步行至地铁6分钟，满五唯一无额外税费"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+          <div class="text-xs font-bold text-emerald-700">满意标签（可多选）：</div>
+          <div id="pro-tags-grid" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <input id="field-custom-pro-tag" type="text" maxlength="14" placeholder="自定义满意标签（如：进门气场舒服）"
+              class="flex-1 min-w-0 h-8 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+            <button id="btn-add-custom-pro-tag" type="button"
+              class="h-8 px-3 bg-emerald-600 active:opacity-90 text-white text-xs font-semibold whitespace-nowrap shrink-0">+ 添加</button>
+          </div>
         </div>
 
-        <!-- 最不满意的3点 -->
+        <!-- 不满意标签（多选 + 自定义） -->
         <div class="space-y-1.5 pt-1">
-          <div class="text-xs font-bold text-red-600">最不满意的 3 点：</div>
-          <input id="field-con-1" type="text" placeholder="1. 如：地面车位紧张，需排队等地下车位"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <input id="field-con-2" type="text" placeholder="2. 如：次卧进深略窄，衣柜需做定制"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <input id="field-con-3" type="text" placeholder="3. 如：总价略高于理想365万区间"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+          <div class="text-xs font-bold text-red-600">不满意标签（可多选）：</div>
+          <div id="con-tags-grid" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <input id="field-custom-con-tag" type="text" maxlength="14" placeholder="自定义不满意标签（如：次卧进深窄）"
+              class="flex-1 min-w-0 h-8 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+            <button id="btn-add-custom-con-tag" type="button"
+              class="h-8 px-3 bg-red-600 active:opacity-90 text-white text-xs font-semibold whitespace-nowrap shrink-0">+ 添加</button>
+          </div>
         </div>
 
-        <!-- 需中介核实问题 -->
+        <!-- 存疑标签（多选 + 自定义） -->
         <div class="space-y-1.5 pt-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-amber-800">需中介核实问题：</span>
+            <span class="text-xs font-bold text-amber-800">存疑标签（可多选）：</span>
             <button id="btn-sync-tbd-notes" type="button"
               class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F]">
               追加待核实(TBD)子项
             </button>
           </div>
-          <input id="field-verify-1" type="text" placeholder="1. 如：核实同户型近3个月真实网签成交底价"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <input id="field-verify-2" type="text" placeholder="2. 如：核实房屋有无抵押、户口迁出及交房周期"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
-          <input id="field-verify-3" type="text" placeholder="3. 如：确认物业费/供暖费结清及楼上防水"
-            class="w-full h-9 px-3 border border-black/12 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+          <div id="tbd-tags-grid" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <input id="field-custom-tbd-tag" type="text" maxlength="14" placeholder="自定义存疑标签（如：核实学位占用）"
+              class="flex-1 min-w-0 h-8 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+            <button id="btn-add-custom-tbd-tag" type="button"
+              class="h-8 px-3 bg-amber-500 active:opacity-90 text-white text-xs font-semibold whitespace-nowrap shrink-0">+ 添加</button>
+          </div>
         </div>
 
-        <!-- 自动生成的最终决策结论卡片（展示双核总分与纯居住素质分） -->
-        <div class="bg-[#1D1D1F] text-white p-3.5 rounded-2xl space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="font-mono-din text-[10px] text-zinc-400 uppercase">AUTO VERDICT // 双核评分与自动结论</span>
-            <div class="font-mono-din text-xs font-bold flex items-center gap-2">
-              <span class="text-[#FF5A00]">综合 <span id="auto-verdict-score-badge">81.5</span>分</span>
-              <span class="text-zinc-600">|</span>
-              <span class="text-emerald-400">纯居住 <span id="auto-verdict-living-badge">82.0</span>分</span>
+        <!-- 自动生成的最终决策结论卡片（放大双核总分，结论标签移至底部按钮排） -->
+        <div class="bg-[#1D1D1F] text-white p-3.5 rounded-2xl space-y-2.5">
+          <div class="font-mono-din text-[10px] text-zinc-400 uppercase">AUTO VERDICT // 双核评分</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white/[0.06] rounded-xl px-3 py-2.5">
+              <div class="text-[10px] text-zinc-400 leading-none">综合总分（含价格）</div>
+              <div class="font-mono-din text-[32px] font-extrabold text-[#FF5A00] leading-none mt-1.5">
+                <span id="auto-verdict-score-badge">81.5</span><span class="text-xs text-zinc-500 font-normal">/100</span>
+              </div>
+            </div>
+            <div class="bg-white/[0.06] rounded-xl px-3 py-2.5">
+              <div class="text-[10px] text-emerald-300/80 leading-none">纯居住分（抛开价格）</div>
+              <div class="font-mono-din text-[32px] font-extrabold text-emerald-400 leading-none mt-1.5">
+                <span id="auto-verdict-living-badge">82.0</span><span class="text-xs text-zinc-500 font-normal">/100</span>
+              </div>
             </div>
           </div>
-          <div id="auto-verdict-main" class="text-[15px] font-bold text-white">
-            【优秀备选 // 值得带家人复看】
-          </div>
-          <div class="text-[10px] text-zinc-400 leading-relaxed border-t border-white/10 pt-2">
+          <div id="auto-verdict-main" class="hidden"></div>
+          <div class="text-[9px] text-zinc-500 leading-relaxed border-t border-white/10 pt-2">
             纯居住素质分 = 抛开价格(A)与流动性(F)，按 B户型楼层+C小区物业+D交通+E质量+G气场 归一化折算为 100 分制
           </div>
         </div>
@@ -730,7 +735,7 @@
               ⚙ 同步配置
             </button>
           </div>
-          <div id="sync-quick-actions" class="hidden grid grid-cols-2 gap-2">
+          <div id="sync-quick-actions" class="grid grid-cols-2 gap-2">
             <button id="btn-cloud-pull" type="button"
               class="h-8 px-2 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[11px] font-bold text-[#1D1D1F]">
               ⬇ 立即从云端拉取
@@ -755,6 +760,45 @@
         </div>
       </div>
 
+      <!-- 筛选 / 搜索 / 排序控制栏 -->
+      <div class="din-card p-3 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <input id="archive-search" type="text" placeholder="搜索小区 / 房号 / 房源编号…"
+            class="flex-1 min-w-0 h-9 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none text-xs" />
+          <select id="archive-sort"
+            class="h-9 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white rounded-[10px] text-[11px] font-semibold text-[#1D1D1F] focus:outline-none shrink-0">
+            <option value="total">综合分排序</option>
+            <option value="living">纯居住分排序</option>
+            <option value="updated">修改时间排序</option>
+          </select>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold text-[#6E6E73] mb-1">按小区筛选（可多选，不选=全部）</div>
+          <div id="archive-community-filter" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="archive-orientation-filter"
+            class="h-8 px-2 border border-black/15 bg-[#F5F5F7] focus:bg-white rounded-[10px] text-[11px] font-semibold text-[#1D1D1F] focus:outline-none">
+            <option value="">全部朝向</option>
+            <option value="南北通透">南北通透</option>
+            <option value="纯南">纯南</option>
+            <option value="东南">东南</option>
+            <option value="西南">西南</option>
+            <option value="东或西">东或西</option>
+            <option value="纯北">纯北</option>
+          </select>
+          <button id="archive-unscored-filter" type="button"
+            class="h-8 px-2.5 border border-[#111111] bg-white text-[#111111] text-[11px] font-bold whitespace-nowrap">
+            只看未打分
+          </button>
+          <button id="archive-filter-reset" type="button"
+            class="h-8 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-semibold whitespace-nowrap">
+            重置筛选
+          </button>
+          <span id="archive-filter-count" class="ml-auto font-mono-din text-[10px] font-semibold text-[#6E6E73]"></span>
+        </div>
+      </div>
+
       <div id="archive-cards-list" class="space-y-3"></div>
     </section>
 
@@ -762,56 +806,68 @@
          VIEW 03: 权重配置 (Custom Weights & Reset Default)
          ======================================================================= -->
     <section id="view-weights" class="hidden space-y-3.5">
-      <div class="din-card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 border-b border-black/[0.08] pb-2.5">
-          <div>
-            <div class="font-mono-din text-[10px] font-semibold text-[#FF5A00] uppercase">WEIGHT MATRIX</div>
-            <h2 class="text-[15px] font-bold text-[#1D1D1F]">七大维度权重调节（自动归一化为 100%）</h2>
+      <div class="din-card p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 border-b border-black/[0.08] pb-2">
+          <div class="min-w-0">
+            <div class="font-mono-din text-[9px] font-semibold text-[#FF5A00] uppercase">WEIGHT MATRIX</div>
+            <h2 class="text-[13px] font-bold text-[#1D1D1F]">七维权重调节（自动归一化 100%）</h2>
           </div>
           <button id="btn-reset-weights" type="button"
-            class="h-8 px-3 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold whitespace-nowrap">
-            恢复默认权重
+            class="h-7 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-semibold whitespace-nowrap shrink-0">
+            恢复默认
           </button>
         </div>
 
-        <div class="bg-[#F5F5F7] rounded-xl p-3 text-[11px] text-[#6E6E73] leading-relaxed">
-          拖动滑块可自由调整任意维度的比重（默认：A总价24%、B户型楼层23%、C小区物业22%、D交通13%、E质量9%、F流动性6%、G直觉气场3%），系统自动按 100% 归一化折算并同步刷新所有房源排名与纯居住素质分。
+        <div class="bg-[#F5F5F7] rounded-lg px-2.5 py-1.5 text-[10px] text-[#6E6E73] leading-snug">
+          拖动滑块调整比重，系统按 100% 归一化并同步刷新所有房源排名与纯居住分。默认 A24/B23/C22/D13/E9/F6/G3。
         </div>
 
-        <div id="weights-sliders-list" class="space-y-2.5"></div>
+        <div id="weights-sliders-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
 
-        <div class="bg-[#1D1D1F] text-white p-3 rounded-xl flex items-center justify-between font-mono-din text-xs">
-          <span>原始设定合计：<strong id="raw-weight-sum">100</strong></span>
-          <span class="text-emerald-400 font-bold">实际生效折算：100.0%</span>
+        <div class="bg-[#1D1D1F] text-white px-3 py-2 rounded-lg flex items-center justify-between font-mono-din text-[11px]">
+          <span>原始合计：<strong id="raw-weight-sum">100</strong></span>
+          <span class="text-emerald-400 font-bold">生效折算：100.0%</span>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== 底部吸底操作栏 ==================== -->
+  <!-- ==================== 底部吸底操作栏（得分独立放大区 + 结论标签与按钮同排） ==================== -->
   <div id="sticky-footer-bar" class="fixed bottom-0 left-0 right-0 z-40 apple-footer px-3.5 pt-2.5 safe-bottom-bar">
-    <div class="app-container flex items-center justify-between gap-2.5">
-      <div class="min-w-0">
-        <div class="font-mono-din text-[10px] font-medium text-[#6E6E73]">
-          落地总成本 <span id="footer-all-in-cost" class="text-[#1D1D1F] font-bold">394.3万</span> · 需首付 <span id="footer-cash-dp" class="text-[#1D1D1F] font-bold">274.3万</span>
+    <div class="app-container space-y-2">
+      <!-- 成本信息（小字置顶） -->
+      <div class="font-mono-din text-[10px] font-medium text-[#6E6E73] text-center">
+        落地总成本 <span id="footer-all-in-cost" class="text-[#1D1D1F] font-bold">394.3万</span> · 需首付 <span id="footer-cash-dp" class="text-[#1D1D1F] font-bold">274.3万</span>
+      </div>
+
+      <!-- 得分独立放大区：与结论色块分离，双核分数醒目展示 -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-[#1D1D1F] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[10px] text-zinc-400 leading-tight shrink-0">综合总分<br><span class="text-[8px] text-zinc-500">含价格</span></span>
+          <span class="font-mono-din text-[26px] font-extrabold text-[#FF5A00] leading-none"><span id="footer-total-score">81.5</span><span class="text-[10px] text-zinc-500 font-normal">/100</span></span>
         </div>
-        <div class="flex items-center gap-1.5 mt-0.5">
-          <span id="footer-grade-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white truncate">
-            【优秀备选 // 值得带家人复看】
-          </span>
+        <div class="bg-emerald-50 border border-emerald-600 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold text-emerald-800 leading-tight shrink-0">纯居住分<br><span class="text-[8px] text-emerald-700/70 font-normal">抛开价格</span></span>
+          <span class="font-mono-din text-[26px] font-extrabold text-emerald-700 leading-none"><span id="footer-living-score">82.0</span><span class="text-[10px] text-emerald-700/60 font-normal">/100</span></span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-reset-form" type="button"
-          class="h-10 px-3 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold whitespace-nowrap">
-          新建清空
-        </button>
-        <button id="btn-save-record" type="button"
-          class="h-10 px-4 bg-[#FF5A00] active:opacity-90 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap shadow-sm">
-          <span id="btn-save-text">保存归档</span>
-        </button>
+      <!-- 结论标签（纯文字色块）+ 操作按钮，同排对齐 -->
+      <div class="flex items-center justify-between gap-2">
+        <div id="footer-grade-badge" class="min-w-0 flex-1 h-10 px-3 flex items-center rounded-[10px] bg-emerald-600 text-white text-[11px] font-bold">
+          <span id="footer-grade-text" class="block truncate">【优秀备选 // 值得带家人复看】</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-reset-form" type="button"
+            class="h-10 px-3 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold whitespace-nowrap">
+            新建清空
+          </button>
+          <button id="btn-save-record" type="button"
+            class="h-10 px-4 bg-[#FF5A00] active:opacity-90 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap shadow-sm">
+            <span id="btn-save-text">保存归档</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1140,6 +1196,21 @@
       { label: '2梯12户+', elevators: 2, households: 12 }
     ];
 
+    // V2.9：朝青板块附近地铁站（6号线沿朝阳北路/朝阳路为主，南侧 1/八通线补充），支持多选
+    const SUBWAY_STATIONS = [
+      '青年路·6号线', '十里堡·6号线', '褡裢坡·6号线', '黄渠·6号线',
+      '常营·6号线', '草房·6号线', '金台路·6/14号线',
+      '四惠·1/八通线', '四惠东·1/八通线', '高碑店·八通线'
+    ];
+
+    // V2.9：Part4 主观快捷标签（满意/不满意/存疑），与 Part2 风险标签区分
+    const PRO_TAGS = ['采光充足', '南北通透', '户型方正', '得房率高', '楼层佳', '气场舒服', '物业负责', '楼道干净', '近地铁', '满五唯一', '安静不临街', '绿化好'];
+    const CON_TAGS = ['采光不足', '户型不方正', '暗卫无窗', '临街噪音', '楼层偏低', '顶层/底层', '得房率低', '物业一般', '楼道堆物', '车位紧张', '总价偏高', '装修老旧'];
+    const TBD_TAGS = ['产权待核实', '有无抵押', '户口迁出', '漏水隐患', '税费待核', '成交底价待核', '供暖待核', '学位占用'];
+
+    // 维度中文简称（对比库 A–G 网格的中文提示）
+    const DIM_SHORT_NAME = { A: '价格', B: '户型', C: '小区', D: '交通', E: '质量', F: '流动', G: '直觉' };
+
     function evaluateElevatorRatioScore(elevators, households) {
       const e = Number(elevators);
       const h = Number(households) || 0;
@@ -1190,7 +1261,9 @@
         date: '2026-12-15',
         community: '华纺易城 (示例)',
         unit: '北区6号楼602',
+        propertyCode: 'CQ-SAMPLE',
         zone: '青年路',
+        subwayStations: ['青年路·6号线', '十里堡·6号线'],
         buildingForm: '带电梯板楼',
         orientation: '南北通透',
         curFloor: 6,
@@ -1209,6 +1282,10 @@
         holdingPeriod: '满五唯一',
         taxBase: '90',
         noticeTags: [],
+        proTags: ['采光充足', '南北通透', '近地铁'],
+        conTags: ['车位紧张'],
+        tbdTags: ['成交底价待核'],
+        unscored: false,
         intuitionKey: 'comfort',
         scoreMode: 'quick',
         quickScores: { A: 4.0, B: 4.5, C: 4.5, D: 4.0, E: 4.0, F: 4.5, G: 5.0 },
@@ -1248,12 +1325,17 @@
       budgetMax: loadBudgetMax(),
       records: loadRecords(),
       zone: '青年路',
+      subwayStations: new Set(),
       buildingForm: '带电梯板楼',
       orientation: '南北通透',
       houseNature: '普通商品房',
       holdingPeriod: '满五唯一',
       taxBase: '90',
       noticeTags: new Set(),
+      proTags: new Set(),
+      conTags: new Set(),
+      tbdTags: new Set(),
+      unscored: false,
       intuitionKey: 'comfort',
       scoreMode: 'quick', // 'quick' | 'detail'
       quickScores: { A: 4.0, B: 4.0, C: 4.0, D: 4.0, E: 4.0, F: 4.0, G: 5.0 },
@@ -1262,6 +1344,8 @@
       pkIds: new Set(),
       floorPlans: [],
       draftId: null,
+      lastSavedId: null,
+      archiveFilter: { search: '', communities: new Set(), orientation: '', unscoredOnly: false, sort: 'total' },
       repoUploadDisabled: false,
       fpViewer: { source: '', idx: 0 }
     };
@@ -1752,44 +1836,14 @@
 
     // ==================== 渲染基础盘面与税费精算 ====================
     function renderPart01Chips() {
-      // 所在板块
-      const zBox = document.getElementById('chips-zone');
-      zBox.innerHTML = ZONES.map(z => {
-        const active = state.zone === z;
-        return `<button type="button" data-val="${z}" class="h-8 px-1 border border-[#111111] text-[10px] font-extrabold whitespace-nowrap ${
-          active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
-        }">${z}</button>`;
-      }).join('');
-      zBox.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-        state.zone = btn.dataset.val;
-        renderPart01Chips();
-      });
+      // 附近地铁站（多选）
+      renderSubwayStations();
 
-      // 建筑类型
-      const bfBox = document.getElementById('chips-building-form');
-      bfBox.innerHTML = BUILDING_FORMS.map(b => {
-        const active = state.buildingForm === b.label;
-        return `<button type="button" data-val="${b.label}" class="h-9 px-2 border border-[#111111] text-xs font-extrabold whitespace-nowrap ${
-          active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
-        }">${b.label}</button>`;
-      }).join('');
-      bfBox.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-        state.buildingForm = btn.dataset.val;
-        renderPart01Chips();
-      });
-
-      // 朝向
-      const oriBox = document.getElementById('chips-orientation');
-      oriBox.innerHTML = ORIENTATIONS.map(o => {
-        const active = state.orientation === o;
-        return `<button type="button" data-val="${o}" class="h-8 px-0.5 border border-[#111111] text-[10px] font-extrabold whitespace-nowrap ${
-          active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
-        }">${o}</button>`;
-      }).join('');
-      oriBox.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-        state.orientation = btn.dataset.val;
-        renderPart01Chips();
-      });
+      // 建筑类型 / 朝向：同步下拉框选中值（列项选择）
+      const bfSel = document.getElementById('select-building-form');
+      if (bfSel) bfSel.value = state.buildingForm;
+      const oriSel = document.getElementById('select-orientation');
+      if (oriSel) oriSel.value = state.orientation;
 
       // 房屋性质
       const natBox = document.getElementById('chips-house-nature');
@@ -1824,24 +1878,13 @@
         updateLiveCalculations();
       });
 
-      // 梯户比快捷预设
-      const elevBox = document.getElementById('chips-elevator-presets');
-      if (elevBox) {
+      // 梯户比下拉预设：按当前几梯几户同步选中项（匹配不到则显示「自定义」）
+      const elevSel = document.getElementById('select-elevator-preset');
+      if (elevSel) {
         const curE = parseInt(document.getElementById('field-elevators').value, 10);
         const curH = parseInt(document.getElementById('field-households').value, 10);
-        elevBox.innerHTML = ELEVATOR_PRESETS.map(p => {
-          const active = curE === p.elevators && curH === p.households;
-          return `<button type="button" data-elev="${p.elevators}" data-hh="${p.households}" class="h-8 px-1 border border-[#111111] text-[10px] font-extrabold whitespace-nowrap ${
-            active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
-          }">${p.label}</button>`;
-        }).join('');
-        elevBox.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-          document.getElementById('field-elevators').value = btn.dataset.elev;
-          document.getElementById('field-households').value = btn.dataset.hh;
-          renderPart01Chips();
-          updateLiveCalculations();
-          renderSevenDimensions();
-        });
+        const match = ELEVATOR_PRESETS.find(p => p.elevators === curE && p.households === curH);
+        elevSel.value = match ? `${match.elevators}-${match.households}` : 'custom';
       }
 
       // 计税网签价口径
@@ -1857,6 +1900,69 @@
         renderPart01Chips();
         updateLiveCalculations();
       });
+    }
+
+    // ==================== V2.9 附近地铁站多选 ====================
+    function renderSubwayStations() {
+      const box = document.getElementById('chips-subway-stations');
+      if (!box) return;
+      const cnt = document.getElementById('subway-count-label');
+      if (cnt) cnt.textContent = `已选 ${state.subwayStations.size} 站`;
+      box.innerHTML = SUBWAY_STATIONS.map(s => {
+        const active = state.subwayStations.has(s);
+        return `<button type="button" data-station="${escapeHtml(s)}"
+          class="h-8 px-2 border text-[11px] font-bold whitespace-nowrap transition ${
+            active ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#111111] border-zinc-400 active:bg-zinc-200'
+          }">${active ? '✓ ' : ''}${escapeHtml(s)}</button>`;
+      }).join('');
+      box.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+        const s = btn.dataset.station;
+        if (state.subwayStations.has(s)) state.subwayStations.delete(s);
+        else state.subwayStations.add(s);
+        renderSubwayStations();
+      });
+    }
+
+    // ==================== V2.9 Part4 主观快捷标签（满意/不满意/存疑） ====================
+    function renderSubjectiveTags() {
+      const groups = [
+        { boxId: 'pro-tags-grid', presets: PRO_TAGS, set: state.proTags, on: 'bg-emerald-600 text-white border-emerald-700', off: 'bg-emerald-50 text-emerald-800 border-emerald-300 active:bg-emerald-100' },
+        { boxId: 'con-tags-grid', presets: CON_TAGS, set: state.conTags, on: 'bg-red-600 text-white border-red-700', off: 'bg-red-50 text-red-700 border-red-300 active:bg-red-100' },
+        { boxId: 'tbd-tags-grid', presets: TBD_TAGS, set: state.tbdTags, on: 'bg-amber-500 text-white border-amber-600', off: 'bg-amber-50 text-amber-900 border-amber-300 active:bg-amber-100' }
+      ];
+      groups.forEach(g => {
+        const box = document.getElementById(g.boxId);
+        if (!box) return;
+        const all = [...g.presets];
+        g.set.forEach(t => { if (!g.presets.includes(t)) all.push(t); });
+        box.innerHTML = all.map(t => {
+          const active = g.set.has(t);
+          return `<button type="button" data-tag="${escapeHtml(t)}"
+            class="h-7 px-2 border text-[11px] font-bold whitespace-nowrap transition ${active ? g.on : g.off}">${active ? '✓ ' : '+ '}${escapeHtml(t)}</button>`;
+        }).join('');
+        box.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+          const t = btn.dataset.tag;
+          if (g.set.has(t)) g.set.delete(t); else g.set.add(t);
+          renderSubjectiveTags();
+        });
+      });
+    }
+
+    // ==================== V2.9 未实地打分开关 ====================
+    function updateUnscoredToggle() {
+      const btn = document.getElementById('btn-unscored-toggle');
+      const knob = document.getElementById('unscored-toggle-knob');
+      if (!btn || !knob) return;
+      btn.setAttribute('aria-checked', state.unscored ? 'true' : 'false');
+      if (state.unscored) {
+        btn.classList.remove('bg-zinc-300');
+        btn.classList.add('bg-amber-500');
+        knob.style.left = 'calc(100% - 1.625rem)';
+      } else {
+        btn.classList.add('bg-zinc-300');
+        btn.classList.remove('bg-amber-500');
+        knob.style.left = '0.125rem';
+      }
     }
 
     function readCurrentFormInputs() {
@@ -1893,6 +1999,22 @@
       if (elevPill) {
         elevPill.textContent = elevEval.label;
         elevPill.className = `font-mono-din text-[10px] font-black px-2 py-0.5 ${elevEval.pillCls}`;
+      }
+
+      // 地铁步行时间 → D1 实时徽章
+      const subwayPill = document.getElementById('subway-walk-pill');
+      if (subwayPill) {
+        const sm = inp.subwayMin;
+        let d1 = 3.0, cls = 'bg-zinc-600 text-white';
+        if (sm > 0) {
+          if (sm <= 5) { d1 = 5.0; cls = 'bg-emerald-600 text-white'; }
+          else if (sm <= 8) { d1 = 4.0; cls = 'bg-emerald-600 text-white'; }
+          else if (sm <= 12) { d1 = 3.0; cls = 'bg-blue-600 text-white'; }
+          else if (sm <= 15) { d1 = 2.0; cls = 'bg-amber-600 text-white'; }
+          else { d1 = 1.0; cls = 'bg-red-600 text-white'; }
+        }
+        subwayPill.textContent = `D1 · ${d1.toFixed(1)}分`;
+        subwayPill.className = `ml-auto font-mono-din text-[10px] font-bold px-2 py-0.5 rounded-full ${cls} shrink-0`;
       }
 
       // 2. 得房率
@@ -1956,6 +2078,7 @@
     // ==================== 渲染第二部分：注意标签 ====================
     function renderNoticeTags() {
       const box = document.getElementById('notice-tags-grid');
+      if (!box) return; // Part2 风险标签区已移除，保留函数以兼容旧数据
       const presetSet = new Set(PRESET_NOTICE_TAGS.map(t => t.text));
 
       const allTagTexts = [...PRESET_NOTICE_TAGS.map(t => t.text)];
@@ -1963,7 +2086,8 @@
         if (!presetSet.has(t)) allTagTexts.push(t);
       });
 
-      document.getElementById('tag-count-label').textContent = `已选 ${state.noticeTags.size} 项`;
+      const tagCnt = document.getElementById('tag-count-label');
+      if (tagCnt) tagCnt.textContent = `已选 ${state.noticeTags.size} 项`;
 
       box.innerHTML = allTagTexts.map(text => {
         const selected = state.noticeTags.has(text);
@@ -2034,27 +2158,36 @@
 
           if (dim.isIntuition) {
             return `
-              <div class="border-2 border-[#111111] bg-white">
-                <div class="px-2.5 py-2 bg-[#111111] text-white flex items-center justify-between gap-2">
-                  <div class="font-mono-din text-xs font-black">G. ${dim.name}</div>
-                  <div class="font-mono-din text-xs font-black text-amber-400">${earned.toFixed(1)} / ${maxWeight.toFixed(0)}分</div>
-                </div>
-                <div class="p-2.5 space-y-2">
-                  <p class="text-[11px] text-zinc-600">${dim.quickTip}</p>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    ${INTUITION_PRESETS.map(p => {
-                      const active = state.intuitionKey === p.key;
-                      return `
-                        <button type="button" data-ikey="${p.key}" data-iscore="${p.score}"
-                          class="intuition-preset-btn py-2 px-1 border text-center transition ${
-                            active ? p.activeCls : 'bg-zinc-50 text-[#111111] border-[#111111] active:bg-zinc-200'
-                          }">
-                          <div class="text-xs font-black">${p.label}</div>
-                          <div class="text-[9px] opacity-85 mt-0.5">${p.desc}</div>
-                        </button>
-                      `;
-                    }).join('')}
+              <div class="din-card-flat p-2.5 bg-white space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-[#111111]">
+                      <span class="font-mono-din">${dim.code}.</span> ${dim.name}
+                    </div>
+                    <p class="text-[11px] text-zinc-600 mt-0.5 leading-snug">${dim.quickTip}</p>
                   </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-mono-din text-xs font-black text-[#E64A19]">
+                      ${curVal.toFixed(1)}<span class="text-[10px] text-zinc-500 font-normal">/5分</span>
+                    </div>
+                    <div class="font-mono-din text-[10px] font-bold text-zinc-700">
+                      折算 ${earned.toFixed(1)}/${maxWeight.toFixed(0)}
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1">
+                  ${INTUITION_PRESETS.map(p => {
+                    const active = state.intuitionKey === p.key;
+                    return `
+                      <button type="button" data-ikey="${p.key}" data-iscore="${p.score}"
+                        class="intuition-preset-btn py-1.5 px-1 border border-[#111111] text-center transition ${
+                          active ? p.activeCls : 'bg-zinc-50 text-[#111111] active:bg-zinc-200'
+                        }">
+                        <div class="text-[11px] font-black">${p.label}</div>
+                        <div class="text-[9px] opacity-85 mt-0.5">${p.desc}</div>
+                      </button>
+                    `;
+                  }).join('')}
                 </div>
               </div>
             `;
@@ -2364,24 +2497,32 @@
       }, state.weights);
       const decision = getAutoDecisionFromScore(audit.grandTotal);
 
-      // 顶栏状态更新
+      // 顶栏状态更新（表头已精简，相关元素可能不存在）
       const floorBadge = document.getElementById('header-floor-badge');
-      floorBadge.textContent = floorEval.label.split(' · ')[0];
-      floorBadge.className = `font-mono-din px-1.5 py-0.2 text-[10px] font-bold ${floorEval.pillCls}`;
+      if (floorBadge) {
+        floorBadge.textContent = floorEval.label.split(' · ')[0];
+        floorBadge.className = `font-mono-din px-1.5 py-0.2 text-[10px] font-bold ${floorEval.pillCls}`;
+      }
+      const hVerdict = document.getElementById('header-auto-verdict');
+      if (hVerdict) hVerdict.textContent = decision.label;
 
-      document.getElementById('header-auto-verdict').textContent = decision.label;
-      document.getElementById('header-total-score').textContent = audit.grandTotal.toFixed(1);
-      document.getElementById('header-living-score').textContent = audit.pureLivingScore.toFixed(1);
+      // 第三部分自动决策卡片更新
+      const avScore = document.getElementById('auto-verdict-score-badge');
+      if (avScore) avScore.textContent = `${audit.grandTotal.toFixed(1)}`;
+      const avLiving = document.getElementById('auto-verdict-living-badge');
+      if (avLiving) avLiving.textContent = `${audit.pureLivingScore.toFixed(1)}`;
+      const avMain = document.getElementById('auto-verdict-main');
+      if (avMain) avMain.textContent = decision.label;
 
-      // 第四部分自动决策卡片更新
-      document.getElementById('auto-verdict-score-badge').textContent = `${audit.grandTotal.toFixed(1)}`;
-      document.getElementById('auto-verdict-living-badge').textContent = `${audit.pureLivingScore.toFixed(1)}`;
-      document.getElementById('auto-verdict-main').textContent = decision.label;
-
-      // 底部吸底栏徽章
+      // 底部吸底栏结论徽章（文字 + 双核分数，与新建/保存同排）
       const footerBadge = document.getElementById('footer-grade-badge');
-      footerBadge.textContent = decision.label;
-      footerBadge.className = `px-1.5 py-0.5 text-[11px] font-black truncate ${decision.cls}`;
+      if (footerBadge) footerBadge.className = `min-w-0 flex-1 h-10 px-3 flex items-center rounded-[10px] text-[11px] font-bold ${decision.cls}`;
+      const footerText = document.getElementById('footer-grade-text');
+      if (footerText) footerText.textContent = decision.label;
+      const fTotal = document.getElementById('footer-total-score');
+      if (fTotal) fTotal.textContent = audit.grandTotal.toFixed(1);
+      const fLiving = document.getElementById('footer-living-score');
+      if (fLiving) fLiving.textContent = audit.pureLivingScore.toFixed(1);
 
       // 待核实计数徽章
       const tbdPill = document.getElementById('tbd-count-pill');
@@ -2403,13 +2544,13 @@
         const rawVal = Number(state.weights[dim.code]) || 0;
         const effectivePct = norm[dim.code].toFixed(1);
         return `
-          <div class="din-card-flat p-2.5 bg-zinc-50 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-black text-[#111111]">
+          <div class="din-card-flat p-2 bg-zinc-50 space-y-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="text-[11px] font-black text-[#111111] truncate">
                 <span class="font-mono-din">${dim.code}.</span> ${dim.name}
               </div>
-              <div class="font-mono-din text-xs font-black text-[#E64A19]">
-                设定 ${rawVal} <span class="text-zinc-500 font-normal">→ 生效 ${effectivePct}%</span>
+              <div class="font-mono-din text-[10px] font-black text-[#E64A19] shrink-0">
+                ${rawVal}<span class="text-zinc-500 font-normal">→${effectivePct}%</span>
               </div>
             </div>
             <input type="range" min="0" max="50" step="1" value="${rawVal}" data-wcode="${dim.code}"
@@ -2463,7 +2604,9 @@
         date: new Date().toISOString().slice(0, 10),
         community,
         unit: document.getElementById('field-unit').value.trim(),
+        propertyCode: document.getElementById('field-property-code').value.trim(),
         zone: state.zone,
+        subwayStations: Array.from(state.subwayStations),
         buildingForm: state.buildingForm,
         orientation: state.orientation,
         curFloor: inp.curFloor,
@@ -2482,6 +2625,10 @@
         holdingPeriod: state.holdingPeriod,
         taxBase: state.taxBase,
         noticeTags: Array.from(state.noticeTags),
+        proTags: Array.from(state.proTags),
+        conTags: Array.from(state.conTags),
+        tbdTags: Array.from(state.tbdTags),
+        unscored: !!state.unscored,
         intuitionKey: state.intuitionKey,
         scoreMode: state.scoreMode,
         quickScores: syncedQuick,
@@ -2489,21 +2636,9 @@
         tbdSubs: Array.from(state.tbdSubs),
         floorPlans: (state.floorPlans || []).map(p => ({ ...p })),
         schemaVersion: SCHEMA_VERSION,
-        pros: [
-          document.getElementById('field-pro-1').value.trim(),
-          document.getElementById('field-pro-2').value.trim(),
-          document.getElementById('field-pro-3').value.trim()
-        ],
-        cons: [
-          document.getElementById('field-con-1').value.trim(),
-          document.getElementById('field-con-2').value.trim(),
-          document.getElementById('field-con-3').value.trim()
-        ],
-        verifies: [
-          document.getElementById('field-verify-1').value.trim(),
-          document.getElementById('field-verify-2').value.trim(),
-          document.getElementById('field-verify-3').value.trim()
-        ],
+        pros: [],
+        cons: [],
+        verifies: [],
         updatedAt: Date.now()
       };
 
@@ -2517,10 +2652,21 @@
         showToast(`已归档 [${record.community}]`);
       }
 
+      state.lastSavedId = record.id;
+      // 重置筛选（保留排序方式），确保刚保存/修改的房源一定可见、可定位
+      state.archiveFilter.search = '';
+      state.archiveFilter.communities.clear();
+      state.archiveFilter.orientation = '';
+      state.archiveFilter.unscoredOnly = false;
+      const sInput = document.getElementById('archive-search'); if (sInput) sInput.value = '';
+      const oSel = document.getElementById('archive-orientation-filter'); if (oSel) oSel.value = '';
+      const uBtn = document.getElementById('archive-unscored-filter');
+      if (uBtn) { uBtn.classList.remove('bg-[#111111]', 'text-white'); uBtn.classList.add('bg-white', 'text-[#111111]'); }
+
       saveRecords(true);
       resetFormToNew();
-      renderArchiveView();
       switchView('archive');
+      focusSavedRecord();
     }
 
     function loadRecordToEdit(id) {
@@ -2531,6 +2677,7 @@
       state.draftId = null;
       document.getElementById('field-community').value = rec.community || '';
       document.getElementById('field-unit').value = rec.unit || '';
+      document.getElementById('field-property-code').value = rec.propertyCode || '';
       document.getElementById('field-cur-floor').value = rec.curFloor || '';
       document.getElementById('field-tot-floor').value = rec.totFloor || '';
       document.getElementById('field-elevators').value = (rec.elevators !== undefined && rec.elevators !== '') ? rec.elevators : 1;
@@ -2545,12 +2692,17 @@
       document.getElementById('field-orig-price').value = rec.origPrice || 40;
 
       state.zone = rec.zone || '青年路';
+      state.subwayStations = new Set(rec.subwayStations || []);
       state.buildingForm = rec.buildingForm || '带电梯板楼';
       state.orientation = rec.orientation || '南北通透';
       state.houseNature = rec.houseNature || '普通商品房';
       state.holdingPeriod = rec.holdingPeriod || '满五唯一';
       state.taxBase = rec.taxBase || '90';
       state.noticeTags = new Set(rec.noticeTags || []);
+      state.proTags = new Set(rec.proTags || []);
+      state.conTags = new Set(rec.conTags || []);
+      state.tbdTags = new Set(rec.tbdTags || []);
+      state.unscored = !!rec.unscored;
       state.intuitionKey = rec.intuitionKey || 'neutral';
 
       initDefaultSubScores();
@@ -2560,26 +2712,13 @@
       state.floorPlans = Array.isArray(rec.floorPlans) ? rec.floorPlans.map(p => ({ ...p })) : [];
       renderFloorPlanEditor();
 
-      const pros = rec.pros || [];
-      document.getElementById('field-pro-1').value = pros[0] || '';
-      document.getElementById('field-pro-2').value = pros[1] || '';
-      document.getElementById('field-pro-3').value = pros[2] || '';
-
-      const cons = rec.cons || [];
-      document.getElementById('field-con-1').value = cons[0] || '';
-      document.getElementById('field-con-2').value = cons[1] || '';
-      document.getElementById('field-con-3').value = cons[2] || '';
-
-      const verifies = rec.verifies || [];
-      document.getElementById('field-verify-1').value = verifies[0] || '';
-      document.getElementById('field-verify-2').value = verifies[1] || '';
-      document.getElementById('field-verify-3').value = verifies[2] || '';
-
       document.getElementById('editing-indicator').classList.remove('hidden');
       document.getElementById('btn-save-text').textContent = '更新归档';
 
       renderPart01Chips();
       renderNoticeTags();
+      renderSubjectiveTags();
+      updateUnscoredToggle();
       switchScoreMode(rec.scoreMode || 'quick');
       updateLiveCalculations();
       switchView('audit');
@@ -2590,6 +2729,7 @@
       document.getElementById('field-edit-id').value = '';
       document.getElementById('field-community').value = '';
       document.getElementById('field-unit').value = '';
+      document.getElementById('field-property-code').value = '';
       document.getElementById('field-cur-floor').value = '6';
       document.getElementById('field-tot-floor').value = '11';
       document.getElementById('field-elevators').value = '1';
@@ -2603,20 +2743,25 @@
       document.getElementById('field-comp-unit-price').value = '';
       document.getElementById('field-orig-price').value = '40';
 
-      ['field-pro-1', 'field-pro-2', 'field-pro-3', 'field-con-1', 'field-con-2', 'field-con-3', 'field-verify-1', 'field-verify-2', 'field-verify-3'].forEach(id => {
-        document.getElementById(id).value = '';
+      ['field-custom-pro-tag', 'field-custom-con-tag', 'field-custom-tbd-tag'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
       });
 
       document.getElementById('editing-indicator').classList.add('hidden');
       document.getElementById('btn-save-text').textContent = '保存归档';
 
       state.zone = '青年路';
+      state.subwayStations = new Set();
       state.buildingForm = '带电梯板楼';
       state.orientation = '南北通透';
       state.houseNature = '普通商品房';
       state.holdingPeriod = '满五唯一';
       state.taxBase = '90';
       state.noticeTags = new Set();
+      state.proTags = new Set();
+      state.conTags = new Set();
+      state.tbdTags = new Set();
+      state.unscored = false;
       state.intuitionKey = 'comfort';
       initDefaultSubScores();
       state.tbdSubs.clear();
@@ -2626,6 +2771,8 @@
 
       renderPart01Chips();
       renderNoticeTags();
+      renderSubjectiveTags();
+      updateUnscoredToggle();
       renderSevenDimensions();
       updateLiveCalculations();
     }
@@ -3016,10 +3163,53 @@
     }
 
     // ==================== 渲染 VIEW 02: 房源对比库（已移除 P1-P4，升级为综合总分 + 纯居住素质分双核展示） ====================
+    // ==================== V2.9 对比库筛选栏（小区多选 chips） ====================
+    function renderArchiveFilterBar(enrichedAll) {
+      const box = document.getElementById('archive-community-filter');
+      if (!box) return;
+      const communities = [...new Set(enrichedAll.map(r => r.community).filter(Boolean))];
+      // 清理已不存在的小区筛选
+      state.archiveFilter.communities.forEach(c => { if (!communities.includes(c)) state.archiveFilter.communities.delete(c); });
+      if (!communities.length) {
+        box.innerHTML = '<span class="text-[10px] text-[#6E6E73]">暂无房源</span>';
+        return;
+      }
+      box.innerHTML = communities.map(c => {
+        const active = state.archiveFilter.communities.has(c);
+        const n = enrichedAll.filter(r => r.community === c).length;
+        return `<button type="button" data-comm="${escapeHtml(c)}"
+          class="h-7 px-2 border text-[11px] font-bold whitespace-nowrap transition ${
+            active ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#111111] border-zinc-400 active:bg-zinc-200'
+          }">${active ? '✓ ' : ''}${escapeHtml(c)} <span class="opacity-60">${n}</span></button>`;
+      }).join('');
+      box.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+        const c = btn.dataset.comm;
+        if (state.archiveFilter.communities.has(c)) state.archiveFilter.communities.delete(c);
+        else state.archiveFilter.communities.add(c);
+        renderArchiveView();
+      });
+    }
+
+    // 保存归档后：滚动定位并短暂高亮刚保存/修改的房源
+    function focusSavedRecord() {
+      const id = state.lastSavedId;
+      if (!id) return;
+      const card = document.querySelector(`#archive-cards-list [data-recid="${id}"]`);
+      if (!card) return;
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('ring-2', 'ring-[#FF5A00]', 'ring-offset-1');
+        setTimeout(() => {
+          card.classList.remove('ring-2', 'ring-[#FF5A00]', 'ring-offset-1');
+          state.lastSavedId = null;
+        }, 2200);
+      }, 60);
+    }
+
     function renderArchiveView() {
       document.getElementById('archive-count-badge').textContent = state.records.length;
 
-      const enriched = state.records.map(r => {
+      const enrichedAll = state.records.map(r => {
         const audit = calculateWeightedAudit(r, state.weights);
         const decision = getAutoDecisionFromScore(audit.grandTotal);
         const tax = calculateBeijingTaxes(r);
@@ -3028,14 +3218,40 @@
           ? ((r.innerArea / r.area) * 100).toFixed(1) + '%'
           : '--';
         return { ...r, audit, decision, tax, floorEval, eff };
-      }).sort((a, b) => b.audit.grandTotal - a.audit.grandTotal);
+      });
+
+      // 渲染小区筛选 chips（基于全部房源的去重小区）
+      renderArchiveFilterBar(enrichedAll);
+
+      // 应用筛选：搜索（小区/房号/编号）+ 小区多选 + 朝向 + 未打分
+      const f = state.archiveFilter;
+      const kw = (f.search || '').trim().toLowerCase();
+      let enriched = enrichedAll.filter(item => {
+        if (f.communities.size > 0 && !f.communities.has(item.community)) return false;
+        if (f.orientation && item.orientation !== f.orientation) return false;
+        if (f.unscoredOnly && !item.unscored) return false;
+        if (kw) {
+          const hay = `${item.community || ''} ${item.unit || ''} ${item.propertyCode || ''}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      // 排序：综合分 / 纯居住分 / 修改时间
+      if (f.sort === 'living') enriched.sort((a, b) => b.audit.pureLivingScore - a.audit.pureLivingScore);
+      else if (f.sort === 'updated') enriched.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      else enriched.sort((a, b) => b.audit.grandTotal - a.audit.grandTotal);
+
+      const cntEl = document.getElementById('archive-filter-count');
+      if (cntEl) cntEl.textContent = `显示 ${enriched.length} / ${enrichedAll.length} 套`;
 
       const listContainer = document.getElementById('archive-cards-list');
       if (enriched.length === 0) {
         listContainer.innerHTML = `
           <div class="din-card p-8 text-center space-y-2">
-            <div class="font-mono-din text-xs font-bold text-zinc-500">NO RECORDS</div>
-            <p class="text-sm font-black text-[#111111]">暂无房源评估档案</p>
+            <div class="font-mono-din text-xs font-bold text-zinc-500">NO MATCH</div>
+            <p class="text-sm font-black text-[#111111]">${enrichedAll.length === 0 ? '暂无房源评估档案' : '没有符合筛选条件的房源'}</p>
+            <p class="text-[11px] text-[#6E6E73]">${enrichedAll.length === 0 ? '去 01 录入评估保存第一套房源' : '试试重置筛选或更换关键词'}</p>
           </div>
         `;
         updatePkBtnState();
@@ -3046,17 +3262,26 @@
         const isPk = state.pkIds.has(item.id);
         const intuitionObj = INTUITION_PRESETS.find(p => p.key === item.intuitionKey) || INTUITION_PRESETS[1];
         const tags = item.noticeTags || [];
+        const proTags = item.proTags || [];
+        const conTags = item.conTags || [];
+        const tbdTags = item.tbdTags || [];
+        const subwayLabel = (item.subwayStations && item.subwayStations.length)
+          ? item.subwayStations[0].split('·')[0]
+          : (item.zone || '朝青');
+        const isJustSaved = state.lastSavedId === item.id;
 
         return `
-          <article class="din-card p-3 space-y-2.5">
+          <article class="din-card p-3 space-y-2.5 transition-shadow ${isJustSaved ? 'ring-2 ring-[#FF5A00] ring-offset-1' : ''}" data-recid="${item.id}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2 min-w-0">
                 <input type="checkbox" data-pkid="${item.id}" ${isPk ? 'checked' : ''}
                   class="pk-item-chk mt-1 w-4 h-4 accent-[#E64A19] shrink-0" />
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[10px] font-bold">RANK #${idx + 1} · ${escapeHtml(item.zone || '朝青')}</span>
+                    <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[10px] font-bold">RANK #${idx + 1} · ${escapeHtml(subwayLabel)}</span>
                     <span class="font-mono-din px-1.5 py-0.5 text-[10px] font-bold ${item.floorEval.pillCls}">${item.curFloor}/${item.totFloor}层</span>
+                    ${item.propertyCode ? `<span class="font-mono-din px-1.5 py-0.5 bg-[#FF5A00]/12 text-[#FF5A00] text-[10px] font-bold">编号 ${escapeHtml(item.propertyCode)}</span>` : ''}
+                    ${item.unscored ? `<span class="px-1.5 py-0.5 bg-zinc-700 text-white text-[10px] font-bold">未实地打分</span>` : ''}
                   </div>
                   <h3 class="text-sm font-black text-[#111111] mt-1 break-all">
                     ${escapeHtml(item.community)} ${item.unit ? '· ' + escapeHtml(item.unit) : ''}
@@ -3083,25 +3308,44 @@
               </div>
             </div>
 
-            <!-- 七大维度 A-G 得分网格 -->
+            <!-- 七大维度 A-G 得分网格（含中文提示） -->
             <div class="grid grid-cols-7 gap-1 pt-2 border-t border-zinc-300 text-center font-mono-din">
               ${DIMENSION_SPEC.map(d => `
-                <div class="bg-zinc-100 border border-zinc-300 py-1 px-0.5">
-                  <div class="text-[9px] font-bold text-zinc-500">${d.code}</div>
+                <div class="bg-zinc-100 border border-zinc-300 py-1 px-0.5" title="${d.code} · ${d.name}">
+                  <div class="text-[9px] font-bold text-zinc-500 leading-none">${d.code}</div>
+                  <div class="text-[8px] text-zinc-400 leading-tight">${DIM_SHORT_NAME[d.code]}</div>
                   <div class="text-[11px] font-black text-[#111111]">${item.audit.dimEarned[d.code].toFixed(1)}</div>
                 </div>
               `).join('')}
             </div>
 
-            <!-- 房屋性质 + 气场感受 + 注意标签 -->
+            <!-- 房屋性质 + 气场感受 + 风险/满意/不满意/存疑标签 -->
             <div class="space-y-1.5 bg-zinc-50 border border-zinc-300 p-2 text-[11px]">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-zinc-700">${escapeHtml(item.houseNature)} · ${escapeHtml(item.holdingPeriod)} · ${escapeHtml(item.orientation)}${item.households ? ` · ${item.elevators ?? 1}梯${item.households}户` : ''}</span>
                 <span class="font-black text-[#111111] shrink-0">直觉：${intuitionObj.label.split(' ')[0]}</span>
               </div>
+              ${(item.subwayStations && item.subwayStations.length) ? `
+                <div class="font-mono-din text-[10px] text-zinc-500">地铁：${item.subwayStations.map(s => escapeHtml(s.split('·')[0])).join('、')}${item.subwayMin ? ` · 步行${item.subwayMin}分` : ''}</div>
+              ` : ''}
               ${tags.length > 0 ? `
                 <div class="flex flex-wrap gap-1 pt-0.5">
                   ${tags.map(t => `<span class="px-1.5 py-0.2 bg-amber-100 border border-amber-500 text-[10px] font-bold text-amber-950">#${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+              ${proTags.length > 0 ? `
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${proTags.map(t => `<span class="px-1.5 py-0.2 bg-emerald-100 border border-emerald-500 text-[10px] font-bold text-emerald-900">✓ ${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+              ${conTags.length > 0 ? `
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${conTags.map(t => `<span class="px-1.5 py-0.2 bg-red-100 border border-red-400 text-[10px] font-bold text-red-800">✗ ${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+              ${tbdTags.length > 0 ? `
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${tbdTags.map(t => `<span class="px-1.5 py-0.2 bg-white border border-amber-400 text-[10px] font-bold text-amber-700">? ${escapeHtml(t)}</span>`).join('')}
                 </div>
               ` : ''}
             </div>
@@ -3311,7 +3555,8 @@
       return [
         `=== 北京朝青两居室量化评估档案 V2.8 ===`,
         `评估日期：${rec.date || ''}`,
-        `小区及房号：${rec.community} ${rec.unit || ''}（${rec.zone || '朝青'}）`,
+        `小区及房号：${rec.community} ${rec.unit || ''}${rec.propertyCode ? `（编号 ${rec.propertyCode}）` : ''}`,
+        `附近地铁：${(rec.subwayStations && rec.subwayStations.length) ? rec.subwayStations.join('、') : (rec.zone || '朝青')} · 步行${rec.subwayMin || '--'}分${rec.unscored ? ' · 【未实地打分】' : ''}`,
         `基础属性：两居室 · ${rec.buildingForm} · ${rec.orientation} · ${rec.curFloor}/${rec.totFloor}层(${floorEval.label}) · ${rec.households ? `${rec.elevators ?? 1}梯${rec.households}户` : '梯户比未填'} · ${rec.year || '--'}年 · 地铁步行${rec.subwayMin || '--'}分`,
         `面积得房率：建面 ${rec.area}㎡ / 套内 ${rec.innerArea || '--'}㎡（真实得房率 ${eff}）`,
         `价格测算：挂牌 ${rec.listPrice || '--'}万 / 预期成交 ${effTargetPrice || '--'}万（单价 ${unitPrice}）`,
@@ -3319,6 +3564,7 @@
         `  - 契税 ${tax.deedTax.toFixed(2)}万 + 增值税 ${tax.vatTax.toFixed(2)}万 + 个税 ${tax.pitTax.toFixed(2)}万 + 土地出让金 ${tax.landFee.toFixed(2)}万 + 中介费 ${tax.agencyFee.toFixed(2)}万`,
         `  - 额外税费合计：${tax.extraTotal.toFixed(2)}万 | 实际落地总成本：${tax.allInTotal.toFixed(2)}万 | 需现金首付：${tax.cashDownPayment.toFixed(2)}万`,
         `注意标签：${(rec.noticeTags && rec.noticeTags.length > 0) ? rec.noticeTags.join('、') : '无'}`,
+        `满意标签：${(rec.proTags && rec.proTags.length > 0) ? rec.proTags.join('、') : '无'} | 不满意标签：${(rec.conTags && rec.conTags.length > 0) ? rec.conTags.join('、') : '无'} | 存疑标签：${(rec.tbdTags && rec.tbdTags.length > 0) ? rec.tbdTags.join('、') : '无'}`,
         `户型图存档：${(() => {
           const fps = rec.floorPlans || [];
           if (!fps.length) return '未上传';
@@ -3336,20 +3582,7 @@
         `直觉感受：${intuitionObj.label}`,
         `综合总分（含价格成本）：${audit.grandTotal.toFixed(1)} / 100分${audit.tbdCount > 0 ? `（含 ${audit.tbdCount} 项待核实）` : ''}`,
         `纯居住素质分（抛开价格）：${audit.pureLivingScore.toFixed(1)} / 100分`,
-        `自动决策判断：${decision.label}`,
-        `----------------------------------------`,
-        `最满意的 3 点：`,
-        `1. ${pros[0] || ''}`,
-        `2. ${pros[1] || ''}`,
-        `3. ${pros[2] || ''}`,
-        `最不满意的 3 点：`,
-        `1. ${cons[0] || ''}`,
-        `2. ${cons[1] || ''}`,
-        `3. ${cons[2] || ''}`,
-        `需中介核实问题：`,
-        `1. ${verifies[0] || ''}`,
-        `2. ${verifies[1] || ''}`,
-        `3. ${verifies[2] || ''}`
+        `自动决策判断：${decision.label}`
       ].join('\n');
     }
 
@@ -3388,10 +3621,11 @@
         return;
       }
       const headers = [
-        '日期', '小区', '房号', '板块', '建筑类型', '朝向', '所在楼层', '总楼层', '楼层分',
+        '日期', '小区', '房号', '房源编号', '板块', '附近地铁站', '建筑类型', '朝向', '所在楼层', '总楼层', '楼层分',
         '建面(㎡)', '套内(㎡)', '得房率', '预期成交(万)', '房屋性质', '持有年限',
         '额外税费(万)', '落地总成本(万)', '需首付(万)',
-        'A总价', 'B户型楼层', 'C小区', 'D交通', 'E质量', 'F流动', 'G直觉', '综合总分', '纯居住素质分', '自动判断', '注意标签'
+        'A总价', 'B户型楼层', 'C小区', 'D交通', 'E质量', 'F流动', 'G直觉', '综合总分', '纯居住素质分', '自动判断', '注意标签',
+        '满意标签', '不满意标签', '存疑标签', '未打分'
       ];
       const rows = [headers.join(',')];
       state.records.forEach(r => {
@@ -3401,13 +3635,14 @@
         const floorEval = evaluateFloorScore(r.curFloor, r.totFloor);
         const eff = (r.area > 0 && r.innerArea > 0) ? ((r.innerArea / r.area) * 100).toFixed(1) + '%' : '';
         rows.push([
-          r.date, `"${r.community}"`, `"${r.unit || ''}"`, r.zone || '', r.buildingForm, r.orientation,
+          r.date, `"${r.community}"`, `"${r.unit || ''}"`, `"${r.propertyCode || ''}"`, r.zone || '', `"${(r.subwayStations || []).join(';')}"`, r.buildingForm, r.orientation,
           r.curFloor, r.totFloor, floorEval.score,
           r.area, r.innerArea || '', eff, r.targetPrice, r.houseNature, r.holdingPeriod,
           tax.extraTotal.toFixed(2), tax.allInTotal.toFixed(2), tax.cashDownPayment.toFixed(2),
           audit.dimEarned.A.toFixed(1), audit.dimEarned.B.toFixed(1), audit.dimEarned.C.toFixed(1),
           audit.dimEarned.D.toFixed(1), audit.dimEarned.E.toFixed(1), audit.dimEarned.F.toFixed(1), audit.dimEarned.G.toFixed(1),
-          audit.grandTotal.toFixed(1), audit.pureLivingScore.toFixed(1), `"${decision.label}"`, `"${(r.noticeTags || []).join(';')}"`
+          audit.grandTotal.toFixed(1), audit.pureLivingScore.toFixed(1), `"${decision.label}"`, `"${(r.noticeTags || []).join(';')}"`,
+          `"${(r.proTags || []).join(';')}"`, `"${(r.conTags || []).join(';')}"`, `"${(r.tbdTags || []).join(';')}"`, r.unscored ? '是' : ''
         ].join(','));
       });
 
@@ -3497,7 +3732,7 @@
     
     // ==================== CSV 批量导入与标准模板引擎 (V2.5) ====================
     const CSV_TEMPLATE_HEADERS = [
-      '小区名称', '楼栋房号', '所在板块', '建筑类型', '主要朝向',
+      '小区名称', '楼栋房号', '房源编号', '所在板块', '附近地铁站', '建筑类型', '主要朝向',
       '所在楼层', '总楼层', '梯户比', '建成年代', '地铁步行分钟',
       '建筑面积', '套内面积', '挂牌总价', '预期成交价', '同小区成交单价',
       '房屋性质', '持有年限', '注意标签',
@@ -3508,7 +3743,7 @@
 
     function downloadStandardCsvTemplate() {
       const sampleRow = [
-        '朝青某小区(示例)', '3号楼802', '青年路', '带电梯板楼', '南北通透',
+        '朝青某小区(示例)', '3号楼802', 'CQ-001', '青年路', '青年路·6号线;十里堡·6号线', '带电梯板楼', '南北通透',
         '8', '16', '1梯2户', '2008', '7',
         '85.5', '', '410', '390', '4.80',
         '普通商品房', '满五唯一', '临主路噪音;暗卫无窗',
@@ -3651,7 +3886,9 @@
           const colMap = {
             community: findCol(['小区名称', '小区', '楼盘']),
             unit: findCol(['楼栋房号', '房号', '楼栋', '单元']),
+            propertyCode: findCol(['房源编号', '编号']),
             zone: findCol(['所在板块', '板块', '商圈']),
+            subwayStations: findCol(['附近地铁站', '地铁站', '地铁']),
             buildingForm: findCol(['建筑类型', '楼型']),
             orientation: findCol(['主要朝向', '朝向']),
             curFloor: findCol(['所在楼层', '当前楼层']),
@@ -3669,6 +3906,10 @@
             houseNature: findCol(['房屋性质', '产权性质', '权属']),
             holdingPeriod: findCol(['持有年限', '房本年限', '满五']),
             noticeTags: findCol(['注意标签', '标签', '风险标签']),
+            proTags: findCol(['满意标签']),
+            conTags: findCol(['不满意标签']),
+            tbdTags: findCol(['存疑标签']),
+            unscored: findCol(['未打分']),
             pro1: findCol(['满意点1', '优点1']),
             pro2: findCol(['满意点2', '优点2']),
             pro3: findCol(['满意点3', '优点3']),
@@ -3725,6 +3966,18 @@
             const noticeTags = rawTags
               ? rawTags.split(/[;；、,|]/).map(t => t.trim()).filter(Boolean)
               : [];
+            const splitTags = (idx) => {
+              const raw = getStr(idx);
+              return raw ? raw.split(/[;；、,|]/).map(t => t.trim()).filter(Boolean) : [];
+            };
+            const subwayStations = splitTags(colMap.subwayStations).map(t => {
+              const found = SUBWAY_STATIONS.find(s => s.includes(t) || t.includes(s.split('·')[0]));
+              return found || t;
+            });
+            const proTags = splitTags(colMap.proTags);
+            const conTags = splitTags(colMap.conTags);
+            const tbdTags = splitTags(colMap.tbdTags);
+            const unscored = /是|true|1|未打分|未看房/.test(getStr(colMap.unscored));
 
             const subScores = {};
             ALL_SUBS.forEach(s => { subScores[s.id] = 3.0; });
@@ -3767,7 +4020,9 @@
               date: todayStr,
               community,
               unit: getStr(colMap.unit),
+              propertyCode: getStr(colMap.propertyCode),
               zone,
+              subwayStations,
               buildingForm,
               orientation,
               curFloor,
@@ -3786,6 +4041,10 @@
               holdingPeriod,
               taxBase: '90',
               noticeTags,
+              proTags,
+              conTags,
+              tbdTags,
+              unscored,
               intuitionKey: 'neutral',
               scoreMode: 'quick',
               quickScores,
@@ -3842,14 +4101,12 @@
       const actions = document.getElementById('sync-quick-actions');
       const cfg = loadSyncConfig();
 
+      if (actions) actions.classList.remove('hidden'); // 上传/下载按钮常驻，未配置时点击会引导配置
       if (!cfg.token) {
         if (dot) dot.className = 'w-2 h-2 bg-zinc-400 inline-block shrink-0';
-        if (text) text.textContent = '云同步：未配置（仅本地存储）';
-        if (actions) actions.classList.add('hidden');
+        if (text) text.textContent = '云同步：未配置 Token（点上传/下载先配置）';
         return;
       }
-
-      if (actions) actions.classList.remove('hidden');
       if (statusType === 'syncing') {
         if (dot) dot.className = 'w-2 h-2 bg-amber-500 inline-block shrink-0 animate-pulse';
         if (text) text.textContent = msg || '云同步：正在与 GitHub 同步...';
@@ -4076,6 +4333,8 @@
 
       renderPart01Chips();
       renderNoticeTags();
+      renderSubjectiveTags();
+      updateUnscoredToggle();
       renderSevenDimensions();
       updateLiveCalculations();
       renderArchiveView();
@@ -4092,6 +4351,78 @@
       // 双模式切换
       document.getElementById('mode-btn-quick').addEventListener('click', () => switchScoreMode('quick'));
       document.getElementById('mode-btn-detail').addEventListener('click', () => switchScoreMode('detail'));
+
+      // V2.9：建筑类型 / 朝向 列项下拉选择
+      document.getElementById('select-building-form').addEventListener('change', (e) => {
+        state.buildingForm = e.target.value;
+        updateLiveCalculations();
+        renderSevenDimensions();
+      });
+      document.getElementById('select-orientation').addEventListener('change', (e) => {
+        state.orientation = e.target.value;
+        updateLiveCalculations();
+        renderSevenDimensions();
+      });
+      // V2.9：梯户比下拉预设（选自定义则聚焦电梯数输入）
+      document.getElementById('select-elevator-preset').addEventListener('change', (e) => {
+        const v = e.target.value;
+        if (v === 'custom') {
+          document.getElementById('field-elevators').focus();
+          return;
+        }
+        const [ev, hh] = v.split('-').map(Number);
+        document.getElementById('field-elevators').value = ev;
+        document.getElementById('field-households').value = hh;
+        renderPart01Chips();
+        updateLiveCalculations();
+        renderSevenDimensions();
+      });
+
+      // V2.9：未实地打分标记开关
+      document.getElementById('btn-unscored-toggle').addEventListener('click', () => {
+        state.unscored = !state.unscored;
+        updateUnscoredToggle();
+        showToast(state.unscored ? '已标记为「未实地打分」（对比库显示灰色徽章）' : '已取消「未实地打分」标记');
+      });
+
+      // V2.9：对比库筛选 / 搜索 / 排序
+      document.getElementById('archive-search').addEventListener('input', (e) => {
+        state.archiveFilter.search = e.target.value;
+        renderArchiveView();
+      });
+      document.getElementById('archive-sort').addEventListener('change', (e) => {
+        state.archiveFilter.sort = e.target.value;
+        renderArchiveView();
+      });
+      document.getElementById('archive-orientation-filter').addEventListener('change', (e) => {
+        state.archiveFilter.orientation = e.target.value;
+        renderArchiveView();
+      });
+      document.getElementById('archive-unscored-filter').addEventListener('click', (e) => {
+        state.archiveFilter.unscoredOnly = !state.archiveFilter.unscoredOnly;
+        const btn = e.currentTarget;
+        if (state.archiveFilter.unscoredOnly) {
+          btn.classList.remove('bg-white', 'text-[#111111]');
+          btn.classList.add('bg-[#111111]', 'text-white');
+        } else {
+          btn.classList.add('bg-white', 'text-[#111111]');
+          btn.classList.remove('bg-[#111111]', 'text-white');
+        }
+        renderArchiveView();
+      });
+      document.getElementById('archive-filter-reset').addEventListener('click', () => {
+        state.archiveFilter.search = '';
+        state.archiveFilter.communities.clear();
+        state.archiveFilter.orientation = '';
+        state.archiveFilter.unscoredOnly = false;
+        document.getElementById('archive-search').value = '';
+        document.getElementById('archive-orientation-filter').value = '';
+        const ub = document.getElementById('archive-unscored-filter');
+        ub.classList.add('bg-white', 'text-[#111111]');
+        ub.classList.remove('bg-[#111111]', 'text-white');
+        renderArchiveView();
+        showToast('已重置全部筛选条件');
+      });
 
       // 基础数字输入实时联动
       ['field-cur-floor', 'field-tot-floor', 'field-elevators', 'field-households', 'field-target-price', 'field-list-price', 'field-comp-unit-price', 'field-area', 'field-inner-area', 'field-subway-min', 'field-orig-price'].forEach(id => {
@@ -4117,32 +4448,38 @@
         showToast(`已按 [${bf.label}] 参考得房率 ${Math.round(bf.defaultEff * 100)}% 估算套内 ${est}㎡`);
       });
 
-      // 添加自定义短标签
-      document.getElementById('btn-add-custom-tag').addEventListener('click', () => {
-        const input = document.getElementById('field-custom-tag');
-        const val = input.value.trim();
-        if (!val) return;
-        state.noticeTags.add(val);
-        input.value = '';
-        renderNoticeTags();
-        updateTopAndBottomSummary();
-      });
+      // V2.9：Part3 三类主观标签的自定义添加（满意/不满意/存疑）
+      const bindCustomTagAdd = (btnId, inputId, tagSet) => {
+        const btn = document.getElementById(btnId);
+        const input = document.getElementById(inputId);
+        if (!btn || !input) return;
+        const doAdd = () => {
+          const val = input.value.trim();
+          if (!val) return;
+          tagSet.add(val);
+          input.value = '';
+          renderSubjectiveTags();
+        };
+        btn.addEventListener('click', doAdd);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+      };
+      bindCustomTagAdd('btn-add-custom-pro-tag', 'field-custom-pro-tag', state.proTags);
+      bindCustomTagAdd('btn-add-custom-con-tag', 'field-custom-con-tag', state.conTags);
+      bindCustomTagAdd('btn-add-custom-tbd-tag', 'field-custom-tbd-tag', state.tbdTags);
 
       // 一键全自动计算所有客观量化子项
       document.getElementById('btn-auto-calc-all').addEventListener('click', applyAllAutoScores);
 
-      // 追加待核实(TBD)子项到中介核实框
+      // 追加待核实(TBD)子项到存疑标签
       document.getElementById('btn-sync-tbd-notes').addEventListener('click', () => {
         if (state.tbdSubs.size === 0) {
           showToast('当前未标记任何待核实(TBD)子项');
           return;
         }
         const names = ALL_SUBS.filter(s => state.tbdSubs.has(s.id)).map(s => `${s.id} ${s.name}`);
-        const text = `待中介核实指标：${names.join('、')}`;
-        const v1 = document.getElementById('field-verify-1');
-        if (!v1.value.trim()) v1.value = text;
-        else document.getElementById('field-verify-3').value = text;
-        showToast('已追加至中介核实清单');
+        names.forEach(n => state.tbdTags.add(n));
+        renderSubjectiveTags();
+        showToast(`已把 ${names.length} 项待核实子项追加到存疑标签`);
       });
 
       // 恢复默认权重
@@ -4372,8 +4709,17 @@
         });
       }
 
-      document.getElementById('btn-cloud-pull').addEventListener('click', () => pullFromGitHubGist(false));
-      document.getElementById('btn-cloud-push').addEventListener('click', () => pushToGitHubGist(false));
+      const requireSyncConfig = () => {
+        const cfg = loadSyncConfig();
+        if (!cfg.token) {
+          showToast('请先配置 GitHub Token 才能云同步');
+          document.getElementById('btn-open-sync-modal').click();
+          return false;
+        }
+        return true;
+      };
+      document.getElementById('btn-cloud-pull').addEventListener('click', () => { if (requireSyncConfig()) pullFromGitHubGist(false); });
+      document.getElementById('btn-cloud-push').addEventListener('click', () => { if (requireSyncConfig()) pushToGitHubGist(false); });
 
       // 剪贴板兜底框
       document.getElementById('btn-close-copy-box').addEventListener('click', () => {
