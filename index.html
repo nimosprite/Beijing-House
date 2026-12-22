@@ -3910,6 +3910,8 @@
             conTags: findCol(['不满意标签']),
             tbdTags: findCol(['存疑标签']),
             unscored: findCol(['未打分']),
+            fpUrl: findCol(['户型图URL', '户型图链接']),
+            roomUrl: findCol(['室内图URL', '室内图链接']),
             pro1: findCol(['满意点1', '优点1']),
             pro2: findCol(['满意点2', '优点2']),
             pro3: findCol(['满意点3', '优点3']),
@@ -4050,7 +4052,18 @@
               quickScores,
               subScores,
               tbdSubs: [],
-              floorPlans: [],
+              floorPlans: (() => {
+                const plans = [];
+                const fpRaw = getStr(colMap.fpUrl);
+                const roomRaw = getStr(colMap.roomUrl);
+                if (fpRaw && /^https?:\/\/\S+$/i.test(fpRaw)) {
+                  plans.push({ id: 'fp_' + Date.now() + '_a', name: '户型图', src: 'url', url: fpRaw, ts: Date.now() });
+                }
+                if (roomRaw && /^https?:\/\/\S+$/i.test(roomRaw)) {
+                  plans.push({ id: 'fp_' + Date.now() + '_b', name: '室内图', src: 'url', url: roomRaw, ts: Date.now() });
+                }
+                return plans;
+              })(),
               schemaVersion: SCHEMA_VERSION,
               pros: [getStr(colMap.pro1), getStr(colMap.pro2), getStr(colMap.pro3)],
               cons: [getStr(colMap.con1), getStr(colMap.con2), getStr(colMap.con3)],
