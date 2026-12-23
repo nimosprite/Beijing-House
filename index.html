@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.9.2</title>
+  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.9.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
@@ -694,10 +694,6 @@
               双核排名：综合总分(含价格) + 纯居住素质分(抛开价格)
             </div>
           </div>
-          <button id="btn-pk-modal" type="button" disabled
-            class="h-8 px-3 bg-[#FF5A00] text-white font-mono-din text-xs font-bold disabled:opacity-35 whitespace-nowrap">
-            横向对比矩阵 (<span id="pk-count-num">0</span>/3)
-          </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-black/[0.07]">
@@ -735,16 +731,8 @@
               ⚙ 同步配置
             </button>
           </div>
-          <div id="sync-quick-actions" class="grid grid-cols-2 gap-2">
-            <button id="btn-cloud-pull" type="button"
-              class="h-8 px-2 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[11px] font-bold text-[#1D1D1F]">
-              ⬇ 立即从云端拉取
-            </button>
-            <button id="btn-cloud-push" type="button"
-              class="h-8 px-2 bg-emerald-600 active:opacity-90 text-[11px] font-bold text-white">
-              ⬆ 立即推送到云端
-            </button>
-          </div>
+          <!-- V2.9.4：云同步已全自动，手动上传/下载按钮移除，保留状态与配置入口 -->
+          <div id="sync-quick-actions" class="hidden"></div>
 
           <!-- 云端容量监控（Gist 单文件 >1MB 时 API 会截断，900KB 为直读安全线） -->
           <div id="cloud-usage-box" class="space-y-1 pt-0.5">
@@ -795,17 +783,17 @@
             class="h-8 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-semibold whitespace-nowrap">
             重置筛选
           </button>
-          <button id="btn-dedupe" type="button"
-            class="h-8 px-2.5 border border-amber-600 bg-amber-50 active:bg-amber-100 text-amber-800 text-[11px] font-bold whitespace-nowrap">
-            去重合并
-          </button>
-          <button id="btn-restore-standard-top" type="button"
-            class="h-8 px-2.5 border border-emerald-700 bg-emerald-50 active:bg-emerald-100 text-emerald-800 text-[11px] font-bold whitespace-nowrap">
-            ⟳ 恢复标准数据
+          <button id="btn-multi-mode" type="button"
+            class="h-8 px-2.5 border border-[#111111] bg-white text-[#111111] text-[11px] font-bold whitespace-nowrap">
+            ☑ 多选操作
           </button>
           <button id="btn-batch-del" type="button"
             class="h-8 px-2.5 border border-red-700 bg-red-50 active:bg-red-100 text-red-800 text-[11px] font-bold whitespace-nowrap hidden">
-            删除勾选 (<span id="batch-del-count">0</span>)
+            删除 (<span id="batch-del-count">0</span>)
+          </button>
+          <button id="btn-pk-modal-inline" type="button"
+            class="h-8 px-2.5 bg-[#FF5A00] active:opacity-90 text-white text-[11px] font-bold whitespace-nowrap hidden">
+            横向对比 (<span id="pk-inline-count">0</span>)
           </button>
           <span id="archive-filter-count" class="ml-auto font-mono-din text-[10px] font-semibold text-[#6E6E73]"></span>
         </div>
@@ -937,7 +925,7 @@
       </div>
 
       <p class="text-[11px] text-[#6E6E73] leading-relaxed bg-[#F5F5F7] rounded-xl p-2.5">
-        配置后，打开网页自动拉取云端最新数据，保存/修改/删除时自动上传。Token 仅保存在当前浏览器本地，不会上传到任何第三方。
+        配置后云同步全自动：打开网页自动拉取云端最新数据；任何设备上保存/修改/删除后约 2.5 秒自动上传，其他设备打开或刷新即拿到最新版。Token 仅保存在当前浏览器本地，不会上传到任何第三方。
       </p>
 
       <div class="space-y-2">
@@ -981,9 +969,6 @@
         </div>
         <button id="btn-migrate-inline-plans" type="button"
           class="w-full h-9 bg-[#1D1D1F] active:bg-zinc-800 text-white text-xs font-semibold">把内嵌户型图迁移到仓库（0 张）</button>
-        <button id="btn-restore-standard" type="button"
-          class="w-full h-9 border border-emerald-700 bg-emerald-50 active:bg-emerald-100 text-emerald-800 text-xs font-bold">恢复标准数据（45套·仓库图床图·覆盖本地）</button>
-        <p class="text-[10px] text-[#6E6E73] leading-snug">恢复 = 用仓库 data/standard_records.json 全量替换本地与云端（45 套 2026-12-23 标准档案，含户型图+室内图仓库图床引用）。用于撤销误导入/数据混乱。</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1358,6 +1343,7 @@
       tbdSubs: new Set(),
       pkIds: new Set(),
       bulkDelIds: new Set(),
+      multiMode: false,
       floorPlans: [],
       draftId: null,
       lastSavedId: null,
@@ -1510,7 +1496,7 @@
       return init;
     }
 
-    function saveRecords(triggerCloud = false) {
+    function saveRecords(triggerCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(state.records));
       } catch (e) {
@@ -1518,8 +1504,21 @@
         showToast(isQuota ? '本地存储空间不足：请删除部分户型图，或导出 CSV 备份后清理记录' : '本地存储受限，建议复制文本备份');
       }
       if (triggerCloud) {
-        pushToGitHubGist(true);
+        scheduleAutoPush();
       }
+    }
+
+    // V2.9.4：自动云同步 —— 保存后 2.5 秒防抖推送（避免连续操作频繁请求 GitHub API）
+    let autoPushTimer = null;
+    function scheduleAutoPush() {
+      if (!loadSyncConfig().token) return; // 未配置云同步则只存本地
+      if (autoPushTimer) clearTimeout(autoPushTimer);
+      updateSyncStatusUI('syncing', '云同步：有改动，稍后自动上传…');
+      autoPushTimer = setTimeout(async () => {
+        autoPushTimer = null;
+        try { await pushToGitHubGist(true); }
+        catch (e) { /* push 内部已更新状态条 */ }
+      }, 2500);
     }
 
     // ==================== 楼层拆分智能评估算法 ====================
@@ -2272,47 +2271,63 @@
         return;
       }
 
-      // ---------------- 模式 B：精细细分模式 ----------------
+      // ---------------- 模式 B：精细细分模式（V2.9.4 视觉与极速模式统一：din-card-flat 浅色卡） ----------------
       container.innerHTML = DIMENSION_SPEC.map(dim => {
         const earned = audit.dimEarned[dim.code];
         const maxWeight = audit.normWeights[dim.code];
 
         if (dim.isIntuition) {
           return `
-            <div class="border-2 border-[#111111] bg-white">
-              <div class="px-2.5 py-2 bg-[#111111] text-white flex items-center justify-between gap-2">
-                <div class="font-mono-din text-xs font-black">G. ${dim.name}</div>
-                <div class="font-mono-din text-xs font-black text-amber-400">${earned.toFixed(1)} / ${maxWeight.toFixed(0)}分</div>
-              </div>
-              <div class="p-2.5 space-y-2.5">
-                <p class="text-[11px] text-zinc-600 leading-snug">${dim.subs[0].tip}</p>
-                <div class="grid grid-cols-3 gap-1.5">
-                  ${INTUITION_PRESETS.map(p => {
-                    const active = state.intuitionKey === p.key;
-                    return `
-                      <button type="button" data-ikey="${p.key}" data-iscore="${p.score}"
-                        class="intuition-preset-btn py-2 px-1 border text-center transition ${
-                          active ? p.activeCls : 'bg-zinc-50 text-[#111111] border-[#111111] active:bg-zinc-200'
-                        }">
-                        <div class="text-xs font-black">${p.label}</div>
-                        <div class="text-[9px] opacity-85 mt-0.5">${p.desc}</div>
-                      </button>
-                    `;
-                  }).join('')}
+            <div class="din-card-flat p-2.5 bg-white space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-[#111111]">
+                    <span class="font-mono-din">G.</span> ${dim.name}
+                  </div>
+                  <p class="text-[11px] text-zinc-600 mt-0.5 leading-snug">${dim.subs[0].tip}</p>
                 </div>
+                <div class="text-right shrink-0">
+                  <div class="font-mono-din text-xs font-black text-[#E64A19]">
+                    ${earned.toFixed(1)}<span class="text-[10px] text-zinc-500 font-normal">/${maxWeight.toFixed(0)}分</span>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                ${INTUITION_PRESETS.map(p => {
+                  const active = state.intuitionKey === p.key;
+                  return `
+                    <button type="button" data-ikey="${p.key}" data-iscore="${p.score}"
+                      class="intuition-preset-btn py-1.5 px-1 border border-[#111111] text-center transition ${
+                        active ? p.activeCls : 'bg-zinc-50 text-[#111111] active:bg-zinc-200'
+                      }">
+                      <div class="text-[11px] font-black">${p.label}</div>
+                      <div class="text-[9px] opacity-85 mt-0.5">${p.desc}</div>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
           `;
         }
 
         return `
-          <div class="border-2 border-[#111111] bg-white">
-            <div class="px-2.5 py-2 bg-[#111111] text-white flex items-center justify-between gap-2">
-              <div class="font-mono-din text-xs font-black">${dim.code}. ${dim.name}</div>
-              <div class="font-mono-din text-xs font-black text-amber-400">${earned.toFixed(1)} / ${maxWeight.toFixed(0)}分</div>
+          <div class="din-card-flat p-2.5 bg-white space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-[#111111]">
+                  <span class="font-mono-din">${dim.code}.</span> ${dim.name}
+                  <span class="font-mono-din text-[9px] font-bold px-1 bg-zinc-200 text-zinc-800 ml-1">22子项</span>
+                </div>
+                <p class="text-[11px] text-zinc-600 mt-0.5 leading-snug">逐项打 1–5 分，自动加权汇总为本维度得分</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono-din text-xs font-black text-[#E64A19]">
+                  ${earned.toFixed(1)}<span class="text-[10px] text-zinc-500 font-normal">/${maxWeight.toFixed(0)}分</span>
+                </div>
+              </div>
             </div>
 
-            <div class="divide-y divide-zinc-300">
+            <div class="divide-y divide-zinc-200">
               ${dim.subs.map(sub => {
                 const isTbd = state.tbdSubs.has(sub.id);
                 const rawScore = isTbd ? 3.0 : Number(state.subScores[sub.id]);
@@ -2328,7 +2343,7 @@
                 if (sub.autoType === 'D1') autoHint = `步行${inp.subwayMin || '--'}分 → 自动分：${autoMap.D1.toFixed(1)}分`;
 
                 return `
-                  <div class="p-2.5 space-y-2 ${isTbd ? 'bg-amber-50/70' : 'bg-white'}">
+                  <div class="py-2.5 space-y-2 ${isTbd ? 'bg-amber-50/70 rounded-lg px-1.5 -mx-1.5' : ''}">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -2353,8 +2368,8 @@
                           const active = !isTbd && Math.abs(rawScore - num) < 0.05;
                           return `<button type="button" data-subid="${sub.id}" data-val="${num}"
                             class="sub-score-btn h-8 border border-[#111111] font-mono-din text-xs font-black ${
-                              active ? 'bg-[#111111] text-white' : 'bg-white text-[#111111] active:bg-zinc-200'
-                            }">${num}</button>`;
+                              active ? 'bg-[#111111] text-white' : 'bg-zinc-50 text-[#111111] active:bg-zinc-200'
+                            }">${num} 分</button>`;
                         }).join('')}
                       </div>
 
@@ -3291,7 +3306,6 @@
       }
 
       listContainer.innerHTML = enriched.map((item, idx) => {
-        const isPk = state.pkIds.has(item.id);
         const intuitionObj = INTUITION_PRESETS.find(p => p.key === item.intuitionKey) || INTUITION_PRESETS[1];
         const tags = item.noticeTags || [];
         const proTags = item.proTags || [];
@@ -3306,10 +3320,8 @@
           <article class="din-card p-3 space-y-2.5 transition-shadow ${isJustSaved ? 'ring-2 ring-[#FF5A00] ring-offset-1' : ''}" data-recid="${item.id}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2 min-w-0">
-                <input type="checkbox" data-bulkid="${item.id}" ${state.bulkDelIds.has(item.id) ? 'checked' : ''}
-                  class="bulk-del-chk mt-1 w-4 h-4 accent-red-700 shrink-0" title="勾选用于批量删除" />
-                <input type="checkbox" data-pkid="${item.id}" ${isPk ? 'checked' : ''}
-                  class="pk-item-chk mt-1 w-4 h-4 accent-[#E64A19] shrink-0" title="勾选用于横向对比" />
+                ${state.multiMode ? `<input type="checkbox" data-multiid="${item.id}" ${(state.bulkDelIds.has(item.id) || state.pkIds.has(item.id)) ? 'checked' : ''}
+                  class="multi-op-chk mt-1 w-4 h-4 accent-[#FF5A00] shrink-0" title="勾选后可删除或对比" />` : ''}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono-din px-1.5 py-0.5 bg-[#111111] text-white text-[10px] font-bold">RANK #${idx + 1} · ${escapeHtml(subwayLabel)}</span>
@@ -3416,20 +3428,24 @@
         `;
       }).join('');
 
-      listContainer.querySelectorAll('.pk-item-chk').forEach(chk => {
+      // V2.9.4：统一多选模式勾选（删除与横向对比共用一套勾选）
+      listContainer.querySelectorAll('.multi-op-chk').forEach(chk => {
         chk.addEventListener('change', (e) => {
-          const id = e.target.dataset.pkid;
+          const id = e.target.dataset.multiid;
           if (e.target.checked) {
-            if (state.pkIds.size >= 3) {
+            if (state.bulkDelIds.size + state.pkIds.size >= 3) {
               e.target.checked = false;
-              showToast('最多勾选 3 套房源进行并排对比');
+              showToast('一次最多勾选 3 套房源（删除或对比共用）');
               return;
             }
             state.pkIds.add(id);
+            state.bulkDelIds.add(id);
           } else {
             state.pkIds.delete(id);
+            state.bulkDelIds.delete(id);
           }
           updatePkBtnState();
+          updateBatchDelBtn();
         });
       });
 
@@ -3462,16 +3478,6 @@
         });
       });
 
-      // V2.9.1：批量删除勾选
-      listContainer.querySelectorAll('.bulk-del-chk').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const id = chk.dataset.bulkid;
-          if (chk.checked) state.bulkDelIds.add(id);
-          else state.bulkDelIds.delete(id);
-          updateBatchDelBtn();
-        });
-      });
-
       updateCloudUsageUI();
       updatePkBtnState();
       updateBatchDelBtn();
@@ -3485,124 +3491,7 @@
       state.bulkDelIds.forEach(id => { if (!validIds.has(id)) state.bulkDelIds.delete(id); });
       const n = state.bulkDelIds.size;
       document.getElementById('batch-del-count').textContent = n;
-      btn.classList.toggle('hidden', n === 0);
-    }
-
-    // V2.9.3：去重合并升级——①编号相同必合并 ②无编号房源按多字段相似度合并（小区+面积±1.5㎡+总价±5万+总楼层+朝向）
-    function dedupeByCode() {
-      const mergeInto = (keep, d) => {
-        const have = new Set((keep.floorPlans || []).map(p => p.url || p.dataUrl || p.name));
-        (d.floorPlans || []).forEach(p => {
-          if (!have.has(p.url || p.dataUrl || p.name)) keep.floorPlans.push(p);
-        });
-        keep.proTags = uniqArr([...(keep.proTags || []), ...(d.proTags || [])]);
-        keep.conTags = uniqArr([...(keep.conTags || []), ...(d.conTags || [])]);
-        keep.tbdTags = uniqArr([...(keep.tbdTags || []), ...(d.tbdTags || [])]);
-        keep.noticeTags = uniqArr([...(keep.noticeTags || []), ...(d.noticeTags || [])]);
-        ['pros', 'cons', 'verifies'].forEach(fld => {
-          keep[fld] = keep[fld] || ['', '', ''];
-          (d[fld] || []).forEach((v, i) => { if (!keep[fld][i] && v) keep[fld][i] = v; });
-        });
-        keep.unscored = keep.unscored && d.unscored;
-        if (keep.scoreMode === d.scoreMode) {
-          Object.keys(d.quickScores || {}).forEach(k => { if (!keep.quickScores[k]) keep.quickScores[k] = d.quickScores[k]; });
-          Object.keys(d.subScores || {}).forEach(k => { if (!keep.subScores[k] && d.subScores[k]) keep.subScores[k] = d.subScores[k]; });
-        }
-        keep.updatedAt = Date.now();
-      };
-
-      const dropIds = new Set();
-      const lines = [];
-      let mergedCount = 0;
-
-      // 第一步：编号相同（硬合并）
-      const groups = {};
-      state.records.forEach(r => {
-        const key = (r.propertyCode || '').trim();
-        if (!key) return;
-        (groups[key] = groups[key] || []).push(r);
-      });
-      const dupGroups = Object.entries(groups).filter(([k, v]) => v.length > 1);
-      for (const [code, list] of dupGroups) {
-        list.sort((a, b) => countScored(b) - countScored(a));
-        const keep = list[0];
-        for (const d of list.slice(1)) { mergeInto(keep, d); dropIds.add(d.id); mergedCount++; }
-        lines.push(`[编号相同] ${code}：${list.length} 条 → 保留 1 条`);
-      }
-
-      // 第二步：无编号 + 编号唯一的记录之间做多字段相似匹配
-      const remaining = state.records.filter(r => !dropIds.has(r.id));
-      const noCode = remaining.filter(r => !(r.propertyCode || '').trim());
-      const withCode = remaining.filter(r => (r.propertyCode || '').trim());
-      const fuzzyGroups = [];
-      const usedNo = new Set();
-      for (const a of noCode) {
-        if (usedNo.has(a.id)) continue;
-        const grp = [a]; usedNo.add(a.id);
-        for (const b of noCode) {
-          if (usedNo.has(b.id)) continue;
-          if (isSameHouseFuzzy(a, b)) { grp.push(b); usedNo.add(b.id); }
-        }
-        // 无编号 vs 有编号：无编号这条可能就是有编号那套的手动录入版
-        for (const b of withCode) {
-          if (isSameHouseFuzzy(a, b)) { grp.push(b); break; } // 一个无编号最多并入一个有编号组
-        }
-        if (grp.length > 1) {
-          grp.sort((x, y) => {
-            const cx = (x.propertyCode || '').trim() ? 1 : 0;
-            const cy = (y.propertyCode || '').trim() ? 1 : 0;
-            if (cx !== cy) return cy - cx;              // 有编号的优先保留
-            return countScored(y) - countScored(x);
-          });
-          const keep = grp[0];
-          for (const d of grp.slice(1)) { mergeInto(keep, d); dropIds.add(d.id); mergedCount++; }
-          fuzzyGroups.push(grp);
-          const keyDesc = `${grp[0].community} ${grp[0].area}㎡ ${grp[0].targetPrice || grp[0].listPrice}万 ${grp[0].curFloor || '?'}/${grp[0].totFloor}层`;
-          lines.push(`[相似匹配] ${keyDesc}：${grp.length} 条 → 保留 1 条`);
-        }
-      }
-
-      if (!dropIds.size) {
-        showToast('未发现重复房源（编号相同 + 多字段相似均已检查），全部唯一 ✓');
-        return;
-      }
-      const summary = `发现重复：编号相同 ${dupGroups.length} 组 + 相似匹配 ${fuzzyGroups.length} 组，共合并删除 ${dropIds.size} 条。\n\n${lines.join('\n')}\n\n保留规则：有编号优先、得分最全优先；图片/标签/档案合并。`;
-      openConfirmModal('去重合并确认', summary, () => {
-        state.records = state.records.filter(r => !dropIds.has(r.id));
-        state.pkIds.clear();
-        state.bulkDelIds.clear();
-        saveRecords(true);
-        renderArchiveView();
-        showToast(`去重完成：合并 ${mergedCount} 条，剩余 ${state.records.length} 套`);
-      });
-    }
-
-    // V2.9.3：多字段相似判定（同一套的概率）
-    function isSameHouseFuzzy(a, b) {
-      // 小区名必须一致（前6字符容错 A区/B区 后缀）
-      const ca = (a.community || '').trim();
-      const cb = (b.community || '').trim();
-      if (!ca || !cb) return false;
-      if (ca.slice(0, 6) !== cb.slice(0, 6)) return false;
-      // 面积差 <1.5㎡
-      const areaDiff = Math.abs((parseFloat(a.area) || 0) - (parseFloat(b.area) || 0));
-      if (areaDiff >= 1.5) return false;
-      // 总价差 <5万（挂牌或预期均可）
-      const pa = parseFloat(a.targetPrice) || parseFloat(a.listPrice) || 0;
-      const pb = parseFloat(b.targetPrice) || parseFloat(b.listPrice) || 0;
-      if (pa && pb && Math.abs(pa - pb) >= 5) return false;
-      // 总楼层一致（都有的话）
-      if (a.totFloor && b.totFloor && Number(a.totFloor) !== Number(b.totFloor)) return false;
-      // 所在楼层一致（都有的话）
-      if (a.curFloor && b.curFloor && String(a.curFloor) !== String(b.curFloor)) return false;
-      // 至少满足 3 项核心相似（小区+面积必过，再加楼层/总价/朝向中一项）
-      let extras = 0;
-      if (pa && pb && Math.abs(pa - pb) < 5) extras++;
-      if (a.totFloor && b.totFloor && Number(a.totFloor) === Number(b.totFloor)) extras++;
-      if (a.curFloor && b.curFloor && String(a.curFloor) === String(b.curFloor)) extras++;
-      const oa = (a.orientation || ''), ob = (b.orientation || '');
-      if (oa && ob && (oa === ob || oa.includes(ob) || ob.includes(oa))) extras++;
-      return extras >= 2;
+      btn.classList.toggle('hidden', n === 0 || !state.multiMode);
     }
 
     function countScored(r) {
@@ -3615,8 +3504,31 @@
       const validIds = new Set(state.records.map(r => r.id));
       state.pkIds.forEach(id => { if (!validIds.has(id)) state.pkIds.delete(id); });
       const count = state.pkIds.size;
-      document.getElementById('pk-count-num').textContent = count;
-      document.getElementById('btn-pk-modal').disabled = count < 2;
+      // 顶部栏目内的行内对比按钮（仅多选模式显示）
+      const inlineBtn = document.getElementById('btn-pk-modal-inline');
+      const inlineNum = document.getElementById('pk-inline-count');
+      if (inlineBtn) {
+        if (inlineNum) inlineNum.textContent = count;
+        inlineBtn.classList.toggle('hidden', !state.multiMode || count < 2);
+      }
+    }
+
+    // V2.9.4：统一多选模式开关（删除 + 横向对比共用勾选）
+    function setMultiMode(on) {
+      state.multiMode = on;
+      const btn = document.getElementById('btn-multi-mode');
+      if (btn) {
+        btn.classList.toggle('bg-white', !on);
+        btn.classList.toggle('text-[#111111]', !on);
+        btn.classList.toggle('bg-[#111111]', on);
+        btn.classList.toggle('text-white', on);
+        btn.textContent = on ? '☑ 多选中（去选择房源）' : '☑ 多选操作';
+      }
+      if (!on) {
+        state.bulkDelIds.clear();
+        state.pkIds.clear();
+      }
+      renderArchiveView();
     }
 
     // ==================== 横向对比弹窗 ====================
@@ -4296,19 +4208,19 @@
       if (actions) actions.classList.remove('hidden'); // 上传/下载按钮常驻，未配置时点击会引导配置
       if (!cfg.token) {
         if (dot) dot.className = 'w-2 h-2 bg-zinc-400 inline-block shrink-0';
-        if (text) text.textContent = '云同步：未配置 Token（点上传/下载先配置）';
+        if (text) text.textContent = '云同步：未配置（仅本地存储，点右侧配置）';
         return;
       }
       if (statusType === 'syncing') {
         if (dot) dot.className = 'w-2 h-2 bg-amber-500 inline-block shrink-0 animate-pulse';
-        if (text) text.textContent = msg || '云同步：正在与 GitHub 同步...';
+        if (text) text.textContent = msg || '云同步：自动同步中…';
       } else if (statusType === 'error') {
         if (dot) dot.className = 'w-2 h-2 bg-red-600 inline-block shrink-0';
-        if (text) text.textContent = msg || '云同步：连接失败（已保留本地数据）';
+        if (text) text.textContent = msg || '云同步：连接失败（已保留本地数据，改动会在下次自动重试）';
       } else {
         if (dot) dot.className = 'w-2 h-2 bg-emerald-600 inline-block shrink-0';
         const tStr = cfg.lastSyncTime ? ` (${cfg.lastSyncTime})` : '';
-        if (text) text.textContent = msg || `云同步：已连接${tStr}`;
+        if (text) text.textContent = msg || `云同步：自动同步已开启${tStr}`;
       }
     }
 
@@ -4371,44 +4283,6 @@
         hint.textContent = `现有 ${state.records.length} 套；${extra}仓库图床/外链图不占同步体积，900KB 内约可存 ${noImgCap} 套带图档案（每套约 ${(EST_RECORD_BASE_BYTES / 1024).toFixed(1)}KB）。`;
       }
       updateMigrateBtnLabel();
-    }
-
-    // V2.9.2：恢复标准数据核心流程（两个入口共用）
-    function restoreStandardData() {
-      const btns = [document.getElementById('btn-restore-standard'), document.getElementById('btn-restore-standard-top')].filter(Boolean);
-      openConfirmModal('恢复标准数据',
-        '将用仓库里的标准档案（45 套朝青两居，含户型图+室内图仓库图床引用）覆盖本地全部数据，并同步云端。当前本地数据（含未同步修改）将全部丢弃。继续？',
-        async () => {
-          btns.forEach(b => { b.disabled = true; b.textContent = '恢复中…'; });
-          try {
-            const sources = [
-              'https://raw.githubusercontent.com/nimosprite/Beijing-House/main/data/standard_records.json',
-              './data/standard_records.json',
-              'https://cdn.jsdelivr.net/gh/nimosprite/Beijing-House@main/data/standard_records.json',
-            ];
-            let recs = null;
-            for (const src of sources) {
-              try {
-                const resp = await fetch(src + '?t=' + Date.now());
-                if (resp.ok) { recs = await resp.json(); break; }
-              } catch (e) { /* 尝试下一个 */ }
-            }
-            if (!Array.isArray(recs) || !recs.length) throw new Error('标准数据拉取失败（所有源均不可达）');
-            state.records = recs;
-            state.pkIds.clear();
-            state.bulkDelIds.clear();
-            saveRecords(true);
-            renderArchiveView();
-            updateCloudUsageUI();
-            showToast('已恢复 ' + recs.length + ' 套标准档案，正在同步云端…');
-            try { await pushToGitHubGist(true); showToast('云端同步完成 ✓'); }
-            catch (e) { showToast('本地已恢复，但云端同步失败：' + e.message); }
-          } catch (e) {
-            showToast('恢复失败：' + e.message);
-          } finally {
-            btns.forEach(b => { b.disabled = false; b.textContent = '⟳ 恢复标准数据'; });
-          }
-        });
     }
 
     async function pushToGitHubGist(silent = false) {
@@ -4678,24 +4552,28 @@
         showToast(`已按 [${bf.label}] 参考得房率 ${Math.round(bf.defaultEff * 100)}% 估算套内 ${est}㎡`);
       });
 
-      // V2.9：Part3 三类主观标签的自定义添加（满意/不满意/存疑）
-      const bindCustomTagAdd = (btnId, inputId, tagSet) => {
+      // V2.9.4 修复：自定义标签添加 —— 改用 getter 动态取 state 里的当前 Set，
+      // 不再捕获初始化时的旧引用（此前 resetFormToNew/loadRecordToEdit 重新赋值后标签会"消失"）
+      const bindCustomTagAdd = (btnId, inputId, setStateKey) => {
         const btn = document.getElementById(btnId);
         const input = document.getElementById(inputId);
         if (!btn || !input) return;
         const doAdd = () => {
           const val = input.value.trim();
           if (!val) return;
-          tagSet.add(val);
+          let cur = state[setStateKey];
+          if (!(cur instanceof Set)) { cur = new Set(); state[setStateKey] = cur; }
+          cur.add(val);
           input.value = '';
           renderSubjectiveTags();
+          showToast(`已添加自定义标签：${val}`);
         };
         btn.addEventListener('click', doAdd);
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
       };
-      bindCustomTagAdd('btn-add-custom-pro-tag', 'field-custom-pro-tag', state.proTags);
-      bindCustomTagAdd('btn-add-custom-con-tag', 'field-custom-con-tag', state.conTags);
-      bindCustomTagAdd('btn-add-custom-tbd-tag', 'field-custom-tbd-tag', state.tbdTags);
+      bindCustomTagAdd('btn-add-custom-pro-tag', 'field-custom-pro-tag', 'proTags');
+      bindCustomTagAdd('btn-add-custom-con-tag', 'field-custom-con-tag', 'conTags');
+      bindCustomTagAdd('btn-add-custom-tbd-tag', 'field-custom-tbd-tag', 'tbdTags');
 
       // 一键全自动计算所有客观量化子项
       document.getElementById('btn-auto-calc-all').addEventListener('click', applyAllAutoScores);
@@ -4729,12 +4607,11 @@
         showToast('已新建空白评估单');
       });
 
-      // 房源库操作
-      document.getElementById('btn-pk-modal').addEventListener('click', openPkModal);
+      // 房源库操作：统一多选模式开关 + 行内横向对比按钮
+      document.getElementById('btn-pk-modal-inline').addEventListener('click', openPkModal);
+      document.getElementById('btn-multi-mode').addEventListener('click', () => setMultiMode(!state.multiMode));
 
-      // V2.9.1：去重合并 + 批量删除
-      const dedupeBtn = document.getElementById('btn-dedupe');
-      if (dedupeBtn) dedupeBtn.addEventListener('click', dedupeByCode);
+      // V2.9.1：批量删除（并入统一多选模式）
       const batchDelBtn = document.getElementById('btn-batch-del');
       if (batchDelBtn) batchDelBtn.addEventListener('click', () => {
         const ids = [...state.bulkDelIds];
@@ -4911,12 +4788,6 @@
         fpUrlModal.addEventListener('click', (e) => { if (e.target === fpUrlModal) closeFpUrlModal(); });
       }
 
-      // V2.9.1：一键恢复标准数据（两个入口：设置弹窗 + 对比库顶栏）
-      const restoreBtn = document.getElementById('btn-restore-standard');
-      const restoreTopBtn = document.getElementById('btn-restore-standard-top');
-      if (restoreBtn) restoreBtn.addEventListener('click', restoreStandardData);
-      if (restoreTopBtn) restoreTopBtn.addEventListener('click', restoreStandardData);
-
       // V2.8：内嵌户型图一键迁移到仓库图床
       const migrateBtn = document.getElementById('btn-migrate-inline-plans');
       if (migrateBtn) {
@@ -4963,17 +4834,7 @@
         });
       }
 
-      const requireSyncConfig = () => {
-        const cfg = loadSyncConfig();
-        if (!cfg.token) {
-          showToast('请先配置 GitHub Token 才能云同步');
-          document.getElementById('btn-open-sync-modal').click();
-          return false;
-        }
-        return true;
-      };
-      document.getElementById('btn-cloud-pull').addEventListener('click', () => { if (requireSyncConfig()) pullFromGitHubGist(false); });
-      document.getElementById('btn-cloud-push').addEventListener('click', () => { if (requireSyncConfig()) pushToGitHubGist(false); });
+      // V2.9.4：手动上传/下载按钮已移除——保存自动推送 + 打开自动拉取，无需手动操作
 
       // 剪贴板兜底框
       document.getElementById('btn-close-copy-box').addEventListener('click', () => {
