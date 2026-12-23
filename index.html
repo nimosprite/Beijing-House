@@ -260,8 +260,8 @@
               class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-semibold text-[#1D1D1F]" />
           </div>
           <div class="min-w-0">
-            <label for="field-property-code" class="block text-xs font-semibold text-[#1D1D1F] mb-1">房源编号</label>
-            <input id="field-property-code" type="text" placeholder="如：CQ-001"
+            <label for="field-property-code" class="block text-xs font-semibold text-[#1D1D1F] mb-1">房源编号 *（贝壳/链家编号，必填唯一）</label>
+            <input id="field-property-code" type="text" placeholder="如：101139984661（必填）"
               class="w-full h-10 px-3 border border-black/15 bg-[#F5F5F7] focus:bg-white focus:outline-none font-mono-din font-semibold text-[#1D1D1F]" />
           </div>
         </div>
@@ -2597,6 +2597,22 @@
         document.getElementById('field-community').focus();
         return;
       }
+      // V2.9.3：房源编号必填（唯一主键，去重与档案追踪依赖它）
+      const codeInput = document.getElementById('field-property-code');
+      const codeVal = (codeInput.value || '').trim();
+      if (!codeVal) {
+        showToast('请填写房源编号（贝壳/链家房源编号，唯一必填）');
+        codeInput.focus();
+        return;
+      }
+      // 编号唯一性校验（编辑时排除自身）
+      const editIdNow = document.getElementById('field-edit-id').value;
+      const dupCode = state.records.find(r => r.propertyCode === codeVal && r.id !== editIdNow);
+      if (dupCode) {
+        showToast('房源编号 ' + codeVal + ' 已存在（' + dupCode.community + '），请勿重复录入；如为同一套请直接编辑原档案');
+        codeInput.focus();
+        return;
+      }
       if (!(inp.targetPrice > 0) || !(inp.area > 0)) {
         showToast('请填写有效的预期成交价与建筑面积');
         return;
@@ -3472,8 +3488,34 @@
       btn.classList.toggle('hidden', n === 0);
     }
 
-    // V2.9.1：按房源编号合并重复 —— 相同编号视为同一房源，保留得分最全的一条，图片/标签合并
+    // V2.9.3：去重合并升级——①编号相同必合并 ②无编号房源按多字段相似度合并（小区+面积±1.5㎡+总价±5万+总楼层+朝向）
     function dedupeByCode() {
+      const mergeInto = (keep, d) => {
+        const have = new Set((keep.floorPlans || []).map(p => p.url || p.dataUrl || p.name));
+        (d.floorPlans || []).forEach(p => {
+          if (!have.has(p.url || p.dataUrl || p.name)) keep.floorPlans.push(p);
+        });
+        keep.proTags = uniqArr([...(keep.proTags || []), ...(d.proTags || [])]);
+        keep.conTags = uniqArr([...(keep.conTags || []), ...(d.conTags || [])]);
+        keep.tbdTags = uniqArr([...(keep.tbdTags || []), ...(d.tbdTags || [])]);
+        keep.noticeTags = uniqArr([...(keep.noticeTags || []), ...(d.noticeTags || [])]);
+        ['pros', 'cons', 'verifies'].forEach(fld => {
+          keep[fld] = keep[fld] || ['', '', ''];
+          (d[fld] || []).forEach((v, i) => { if (!keep[fld][i] && v) keep[fld][i] = v; });
+        });
+        keep.unscored = keep.unscored && d.unscored;
+        if (keep.scoreMode === d.scoreMode) {
+          Object.keys(d.quickScores || {}).forEach(k => { if (!keep.quickScores[k]) keep.quickScores[k] = d.quickScores[k]; });
+          Object.keys(d.subScores || {}).forEach(k => { if (!keep.subScores[k] && d.subScores[k]) keep.subScores[k] = d.subScores[k]; });
+        }
+        keep.updatedAt = Date.now();
+      };
+
+      const dropIds = new Set();
+      const lines = [];
+      let mergedCount = 0;
+
+      // 第一步：编号相同（硬合并）
       const groups = {};
       state.records.forEach(r => {
         const key = (r.propertyCode || '').trim();
@@ -3481,61 +3523,86 @@
         (groups[key] = groups[key] || []).push(r);
       });
       const dupGroups = Object.entries(groups).filter(([k, v]) => v.length > 1);
-      if (!dupGroups.length) {
-        showToast('未发现重复房源编号，全部唯一 ✓');
+      for (const [code, list] of dupGroups) {
+        list.sort((a, b) => countScored(b) - countScored(a));
+        const keep = list[0];
+        for (const d of list.slice(1)) { mergeInto(keep, d); dropIds.add(d.id); mergedCount++; }
+        lines.push(`[编号相同] ${code}：${list.length} 条 → 保留 1 条`);
+      }
+
+      // 第二步：无编号 + 编号唯一的记录之间做多字段相似匹配
+      const remaining = state.records.filter(r => !dropIds.has(r.id));
+      const noCode = remaining.filter(r => !(r.propertyCode || '').trim());
+      const withCode = remaining.filter(r => (r.propertyCode || '').trim());
+      const fuzzyGroups = [];
+      const usedNo = new Set();
+      for (const a of noCode) {
+        if (usedNo.has(a.id)) continue;
+        const grp = [a]; usedNo.add(a.id);
+        for (const b of noCode) {
+          if (usedNo.has(b.id)) continue;
+          if (isSameHouseFuzzy(a, b)) { grp.push(b); usedNo.add(b.id); }
+        }
+        // 无编号 vs 有编号：无编号这条可能就是有编号那套的手动录入版
+        for (const b of withCode) {
+          if (isSameHouseFuzzy(a, b)) { grp.push(b); break; } // 一个无编号最多并入一个有编号组
+        }
+        if (grp.length > 1) {
+          grp.sort((x, y) => {
+            const cx = (x.propertyCode || '').trim() ? 1 : 0;
+            const cy = (y.propertyCode || '').trim() ? 1 : 0;
+            if (cx !== cy) return cy - cx;              // 有编号的优先保留
+            return countScored(y) - countScored(x);
+          });
+          const keep = grp[0];
+          for (const d of grp.slice(1)) { mergeInto(keep, d); dropIds.add(d.id); mergedCount++; }
+          fuzzyGroups.push(grp);
+          const keyDesc = `${grp[0].community} ${grp[0].area}㎡ ${grp[0].targetPrice || grp[0].listPrice}万 ${grp[0].curFloor || '?'}/${grp[0].totFloor}层`;
+          lines.push(`[相似匹配] ${keyDesc}：${grp.length} 条 → 保留 1 条`);
+        }
+      }
+
+      if (!dropIds.size) {
+        showToast('未发现重复房源（编号相同 + 多字段相似均已检查），全部唯一 ✓');
         return;
       }
-      let totalDup = 0;
-      const lines = dupGroups.map(([code, list]) => {
-        totalDup += list.length - 1;
-        return `编号 ${code}：${list.length} 条重复`;
+      const summary = `发现重复：编号相同 ${dupGroups.length} 组 + 相似匹配 ${fuzzyGroups.length} 组，共合并删除 ${dropIds.size} 条。\n\n${lines.join('\n')}\n\n保留规则：有编号优先、得分最全优先；图片/标签/档案合并。`;
+      openConfirmModal('去重合并确认', summary, () => {
+        state.records = state.records.filter(r => !dropIds.has(r.id));
+        state.pkIds.clear();
+        state.bulkDelIds.clear();
+        saveRecords(true);
+        renderArchiveView();
+        showToast(`去重完成：合并 ${mergedCount} 条，剩余 ${state.records.length} 套`);
       });
-      openConfirmModal('去重合并确认',
-        `发现 ${dupGroups.length} 个重复编号，共 ${totalDup} 条多余记录将被合并删除。\n\n${lines.join('\n')}\n\n合并规则：保留得分最全的一条（打分项最多），图片/标签/文本档案取各条之并集。`,
-        () => {
-          let merged = 0;
-          for (const [code, list] of dupGroups) {
-            // 打分项最多的优先
-            list.sort((a, b) => countScored(b) - countScored(a));
-            const keep = list[0];
-            const drops = list.slice(1);
-            for (const d of drops) {
-              // 合并图片
-              const have = new Set((keep.floorPlans || []).map(p => p.url || p.dataUrl || p.name));
-              (d.floorPlans || []).forEach(p => {
-                if (!have.has(p.url || p.dataUrl || p.name)) keep.floorPlans.push(p);
-              });
-              // 合并标签
-              keep.proTags = uniqArr([...(keep.proTags || []), ...(d.proTags || [])]);
-              keep.conTags = uniqArr([...(keep.conTags || []), ...(d.conTags || [])]);
-              keep.tbdTags = uniqArr([...(keep.tbdTags || []), ...(d.tbdTags || [])]);
-              keep.noticeTags = uniqArr([...(keep.noticeTags || []), ...(d.noticeTags || [])]);
-              // 合并文本档案（3槽位空位补齐）
-              ['pros', 'cons', 'verifies'].forEach(fld => {
-                keep[fld] = keep[fld] || ['', '', ''];
-                (d[fld] || []).forEach((v, i) => { if (!keep[fld][i] && v) keep[fld][i] = v; });
-              });
-              // 未打分取或（有一条打过分就算打过）
-              keep.unscored = keep.unscored && d.unscored;
-              // 打分项：空位补齐
-              if (keep.scoreMode === d.scoreMode) {
-                Object.keys(d.quickScores || {}).forEach(k => { if (!keep.quickScores[k]) keep.quickScores[k] = d.quickScores[k]; });
-                Object.keys(d.subScores || {}).forEach(k => { if (!keep.subScores[k] && d.subScores[k]) keep.subScores[k] = d.subScores[k]; });
-              }
-              merged++;
-            }
-            keep.updatedAt = Date.now();
-          }
-          // 删除被合并的
-          const dropIds = new Set();
-          for (const [, list] of dupGroups) list.slice(1).forEach(r => dropIds.add(r.id));
-          state.records = state.records.filter(r => !dropIds.has(r.id));
-          state.pkIds.clear();
-          state.bulkDelIds.clear();
-          saveRecords(true);
-          renderArchiveView();
-          showToast(`去重完成：合并 ${merged} 条，剩余 ${state.records.length} 套`);
-        });
+    }
+
+    // V2.9.3：多字段相似判定（同一套的概率）
+    function isSameHouseFuzzy(a, b) {
+      // 小区名必须一致（前6字符容错 A区/B区 后缀）
+      const ca = (a.community || '').trim();
+      const cb = (b.community || '').trim();
+      if (!ca || !cb) return false;
+      if (ca.slice(0, 6) !== cb.slice(0, 6)) return false;
+      // 面积差 <1.5㎡
+      const areaDiff = Math.abs((parseFloat(a.area) || 0) - (parseFloat(b.area) || 0));
+      if (areaDiff >= 1.5) return false;
+      // 总价差 <5万（挂牌或预期均可）
+      const pa = parseFloat(a.targetPrice) || parseFloat(a.listPrice) || 0;
+      const pb = parseFloat(b.targetPrice) || parseFloat(b.listPrice) || 0;
+      if (pa && pb && Math.abs(pa - pb) >= 5) return false;
+      // 总楼层一致（都有的话）
+      if (a.totFloor && b.totFloor && Number(a.totFloor) !== Number(b.totFloor)) return false;
+      // 所在楼层一致（都有的话）
+      if (a.curFloor && b.curFloor && String(a.curFloor) !== String(b.curFloor)) return false;
+      // 至少满足 3 项核心相似（小区+面积必过，再加楼层/总价/朝向中一项）
+      let extras = 0;
+      if (pa && pb && Math.abs(pa - pb) < 5) extras++;
+      if (a.totFloor && b.totFloor && Number(a.totFloor) === Number(b.totFloor)) extras++;
+      if (a.curFloor && b.curFloor && String(a.curFloor) === String(b.curFloor)) extras++;
+      const oa = (a.orientation || ''), ob = (b.orientation || '');
+      if (oa && ob && (oa === ob || oa.includes(ob) || ob.includes(oa))) extras++;
+      return extras >= 2;
     }
 
     function countScored(r) {
