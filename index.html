@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.9.5</title>
+  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.9.6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
@@ -868,7 +868,7 @@
   <div id="multi-op-bar" class="fixed bottom-0 left-0 right-0 z-[45] hidden apple-footer px-3.5 pt-2.5 safe-bottom-bar">
     <div class="app-container flex items-center gap-2 pb-1">
       <div class="min-w-0 flex-1 h-10 px-3 flex items-center rounded-[10px] bg-[#1D1D1F] text-white text-[11px] font-bold">
-        <span class="truncate">已选 <span id="multi-op-count" class="font-mono-din text-[#FF5A00]">0</span> / 3 套</span>
+        <span class="truncate">已选 <span id="multi-op-count" class="font-mono-din text-[#FF5A00]">0</span> 套<span id="multi-op-hint" class="text-[9px] text-zinc-400 font-normal ml-1">对比取前3</span></span>
       </div>
       <button id="btn-batch-del" type="button"
         class="h-10 px-3.5 bg-red-600 active:opacity-90 text-white text-xs font-bold whitespace-nowrap shrink-0 shadow-sm">
@@ -1357,6 +1357,7 @@
       pkIds: new Set(),
       bulkDelIds: new Set(),
       multiMode: false,
+      multiHintShown: false,
       floorPlans: [],
       draftId: null,
       lastSavedId: null,
@@ -3441,21 +3442,20 @@
         `;
       }).join('');
 
-      // V2.9.4：统一多选模式勾选（删除与横向对比共用一套勾选）
+      // V2.9.6：统一多选模式勾选——删除无上限；横向对比最多 3 套（先勾选的前 3 条计入对比）
       listContainer.querySelectorAll('.multi-op-chk').forEach(chk => {
         chk.addEventListener('change', (e) => {
           const id = e.target.dataset.multiid;
           if (e.target.checked) {
-            if (state.pkIds.size >= 3) {
-              e.target.checked = false;
-              showToast('一次最多勾选 3 套房源（删除或对比共用）');
-              return;
+            state.bulkDelIds.add(id);                     // 删除集合：无上限
+            if (state.pkIds.size < 3) state.pkIds.add(id); // 对比集合：最多前 3 条
+            else if (state.pkIds.size === 3 && !state.multiHintShown) {
+              showToast('对比最多 3 套：之后勾选的仅用于删除');
+              state.multiHintShown = true;
             }
-            state.pkIds.add(id);
-            state.bulkDelIds.add(id);
           } else {
-            state.pkIds.delete(id);
             state.bulkDelIds.delete(id);
+            state.pkIds.delete(id);
           }
           updatePkBtnState();
           updateBatchDelBtn();
@@ -3500,9 +3500,11 @@
     function updateMultiOpBar() {
       const bar = document.getElementById('multi-op-bar');
       if (!bar) return;
-      const n = state.multiMode ? Math.max(state.bulkDelIds.size, state.pkIds.size) : 0;
+      const n = state.multiMode ? state.bulkDelIds.size : 0;
       const countEl = document.getElementById('multi-op-count');
       if (countEl) countEl.textContent = n;
+      const hintEl = document.getElementById('multi-op-hint');
+      if (hintEl) hintEl.textContent = state.pkIds.size >= 3 ? '对比已满3' : '对比取前3';
       bar.classList.toggle('hidden', n === 0);
     }
 
@@ -3552,6 +3554,7 @@
       if (!on) {
         state.bulkDelIds.clear();
         state.pkIds.clear();
+        state.multiHintShown = false;
       }
       renderArchiveView();
     }
