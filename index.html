@@ -977,6 +977,9 @@
         </div>
         <button id="btn-migrate-inline-plans" type="button"
           class="w-full h-9 bg-[#1D1D1F] active:bg-zinc-800 text-white text-xs font-semibold">把内嵌户型图迁移到仓库（0 张）</button>
+        <button id="btn-restore-standard" type="button"
+          class="w-full h-9 border border-emerald-700 bg-emerald-50 active:bg-emerald-100 text-emerald-800 text-xs font-bold">恢复标准数据（45套·仓库图床图·覆盖本地）</button>
+        <p class="text-[10px] text-[#6E6E73] leading-snug">恢复 = 用仓库 data/standard_records.json 全量替换本地与云端（45 套 2026-12-23 标准档案，含户型图+室内图仓库图床引用）。用于撤销误导入/数据混乱。</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -4797,6 +4800,48 @@
         document.getElementById('btn-cancel-fp-url').addEventListener('click', closeFpUrlModal);
         document.getElementById('btn-close-fp-url').addEventListener('click', closeFpUrlModal);
         fpUrlModal.addEventListener('click', (e) => { if (e.target === fpUrlModal) closeFpUrlModal(); });
+      }
+
+      // V2.9.1：一键恢复标准数据（45套，仓库图床图）——覆盖本地并同步云端
+      const restoreBtn = document.getElementById('btn-restore-standard');
+      if (restoreBtn) {
+        restoreBtn.addEventListener('click', async () => {
+          openConfirmModal('恢复标准数据',
+            '将用仓库里的标准档案（45 套朝青两居，含户型图+室内图仓库图床引用）覆盖本地全部数据，并同步云端。当前本地未同步到云端的修改会丢失。继续？',
+            async () => {
+              restoreBtn.disabled = true;
+              restoreBtn.textContent = '恢复中…';
+              try {
+                const sources = [
+                  'https://raw.githubusercontent.com/nimosprite/Beijing-House/main/data/standard_records.json',
+                  './data/standard_records.json',
+                  'https://cdn.jsdelivr.net/gh/nimosprite/Beijing-House@main/data/standard_records.json',
+                ];
+                let recs = null;
+                for (const src of sources) {
+                  try {
+                    const resp = await fetch(src + '?t=' + Date.now());
+                    if (resp.ok) { recs = await resp.json(); break; }
+                  } catch (e) { /* 尝试下一个 */ }
+                }
+                if (!Array.isArray(recs) || !recs.length) throw new Error('标准数据拉取失败（所有源均不可达）');
+                state.records = recs;
+                state.pkIds.clear();
+                state.bulkDelIds.clear();
+                saveRecords(true);
+                renderArchiveView();
+                updateCloudUsageUI();
+                showToast('已恢复 ' + recs.length + ' 套标准档案，正在同步云端…');
+                try { await pushToGitHubGist(true); showToast('云端同步完成 ✓'); }
+                catch (e) { showToast('本地已恢复，但云端同步失败：' + e.message); }
+              } catch (e) {
+                showToast('恢复失败：' + e.message);
+              } finally {
+                restoreBtn.disabled = false;
+                restoreBtn.textContent = '恢复标准数据（45套·仓库图床图·覆盖本地）';
+              }
+            });
+        });
       }
 
       // V2.8：内嵌户型图一键迁移到仓库图床
