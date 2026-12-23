@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.9.4</title>
+  <title>BEIJING HOME AUDIT // 北京朝青两居室量化评估系统 V2.9.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
@@ -787,14 +787,6 @@
             class="h-8 px-2.5 border border-[#111111] bg-white text-[#111111] text-[11px] font-bold whitespace-nowrap">
             ☑ 多选操作
           </button>
-          <button id="btn-batch-del" type="button"
-            class="h-8 px-2.5 border border-red-700 bg-red-50 active:bg-red-100 text-red-800 text-[11px] font-bold whitespace-nowrap hidden">
-            删除 (<span id="batch-del-count">0</span>)
-          </button>
-          <button id="btn-pk-modal-inline" type="button"
-            class="h-8 px-2.5 bg-[#FF5A00] active:opacity-90 text-white text-[11px] font-bold whitespace-nowrap hidden">
-            横向对比 (<span id="pk-inline-count">0</span>)
-          </button>
           <span id="archive-filter-count" class="ml-auto font-mono-din text-[10px] font-semibold text-[#6E6E73]"></span>
         </div>
       </div>
@@ -869,6 +861,27 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== 多选操作吸底栏（对比库页勾选后自动浮出：删除 / 横向对比 / 取消） ==================== -->
+  <div id="multi-op-bar" class="fixed bottom-0 left-0 right-0 z-[45] hidden apple-footer px-3.5 pt-2.5 safe-bottom-bar">
+    <div class="app-container flex items-center gap-2 pb-1">
+      <div class="min-w-0 flex-1 h-10 px-3 flex items-center rounded-[10px] bg-[#1D1D1F] text-white text-[11px] font-bold">
+        <span class="truncate">已选 <span id="multi-op-count" class="font-mono-din text-[#FF5A00]">0</span> / 3 套</span>
+      </div>
+      <button id="btn-batch-del" type="button"
+        class="h-10 px-3.5 bg-red-600 active:opacity-90 text-white text-xs font-bold whitespace-nowrap shrink-0 shadow-sm">
+        删除 (<span id="batch-del-count">0</span>)
+      </button>
+      <button id="btn-pk-modal-inline" type="button"
+        class="h-10 px-3.5 bg-[#FF5A00] active:opacity-90 text-white text-xs font-bold whitespace-nowrap shrink-0 shadow-sm">
+        横向对比 (<span id="pk-inline-count">0</span>)
+      </button>
+      <button id="btn-multi-cancel" type="button"
+        class="h-10 px-2.5 bg-[#F2F2F7] active:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold whitespace-nowrap shrink-0">
+        取消
+      </button>
     </div>
   </div>
 
@@ -3433,7 +3446,7 @@
         chk.addEventListener('change', (e) => {
           const id = e.target.dataset.multiid;
           if (e.target.checked) {
-            if (state.bulkDelIds.size + state.pkIds.size >= 3) {
+            if (state.pkIds.size >= 3) {
               e.target.checked = false;
               showToast('一次最多勾选 3 套房源（删除或对比共用）');
               return;
@@ -3483,6 +3496,16 @@
       updateBatchDelBtn();
     }
 
+    // V2.9.5：多选吸底操作栏显隐与计数（勾选即浮出，全不选即收回）
+    function updateMultiOpBar() {
+      const bar = document.getElementById('multi-op-bar');
+      if (!bar) return;
+      const n = state.multiMode ? Math.max(state.bulkDelIds.size, state.pkIds.size) : 0;
+      const countEl = document.getElementById('multi-op-count');
+      if (countEl) countEl.textContent = n;
+      bar.classList.toggle('hidden', n === 0);
+    }
+
     // V2.9.1：批量删除按钮状态
     function updateBatchDelBtn() {
       const btn = document.getElementById('btn-batch-del');
@@ -3491,7 +3514,7 @@
       state.bulkDelIds.forEach(id => { if (!validIds.has(id)) state.bulkDelIds.delete(id); });
       const n = state.bulkDelIds.size;
       document.getElementById('batch-del-count').textContent = n;
-      btn.classList.toggle('hidden', n === 0 || !state.multiMode);
+      updateMultiOpBar();
     }
 
     function countScored(r) {
@@ -3504,13 +3527,15 @@
       const validIds = new Set(state.records.map(r => r.id));
       state.pkIds.forEach(id => { if (!validIds.has(id)) state.pkIds.delete(id); });
       const count = state.pkIds.size;
-      // 顶部栏目内的行内对比按钮（仅多选模式显示）
+      // 底部吸底操作栏内的对比按钮（勾选≥2 可对比）
       const inlineBtn = document.getElementById('btn-pk-modal-inline');
       const inlineNum = document.getElementById('pk-inline-count');
       if (inlineBtn) {
         if (inlineNum) inlineNum.textContent = count;
-        inlineBtn.classList.toggle('hidden', !state.multiMode || count < 2);
+        inlineBtn.disabled = count < 2;
+        inlineBtn.classList.toggle('opacity-40', count < 2);
       }
+      updateMultiOpBar();
     }
 
     // V2.9.4：统一多选模式开关（删除 + 横向对比共用勾选）
@@ -3522,7 +3547,7 @@
         btn.classList.toggle('text-[#111111]', !on);
         btn.classList.toggle('bg-[#111111]', on);
         btn.classList.toggle('text-white', on);
-        btn.textContent = on ? '☑ 多选中（去选择房源）' : '☑ 多选操作';
+        btn.textContent = on ? '☑ 多选中' : '☑ 多选操作';
       }
       if (!on) {
         state.bulkDelIds.clear();
@@ -3779,6 +3804,16 @@
 
       if (viewName === 'audit') footer.classList.remove('hidden');
       else footer.classList.add('hidden');
+
+      // V2.9.5：切出对比库或退出多选时收回多选吸底栏；留在对比库则按勾选状态刷新
+      const multiBar = document.getElementById('multi-op-bar');
+      if (multiBar) {
+        if (viewName === 'archive') {
+          updateMultiOpBar();
+        } else {
+          multiBar.classList.add('hidden');
+        }
+      }
 
       if (viewName === 'archive') renderArchiveView();
       if (viewName === 'weights') renderWeightsView();
@@ -4607,9 +4642,13 @@
         showToast('已新建空白评估单');
       });
 
-      // 房源库操作：统一多选模式开关 + 行内横向对比按钮
+      // 房源库操作：统一多选模式开关 + 吸底栏操作按钮
       document.getElementById('btn-pk-modal-inline').addEventListener('click', openPkModal);
       document.getElementById('btn-multi-mode').addEventListener('click', () => setMultiMode(!state.multiMode));
+      document.getElementById('btn-multi-cancel').addEventListener('click', () => {
+        setMultiMode(false);
+        showToast('已退出多选');
+      });
 
       // V2.9.1：批量删除（并入统一多选模式）
       const batchDelBtn = document.getElementById('btn-batch-del');
